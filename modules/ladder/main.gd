@@ -1,5 +1,5 @@
 extends Shooter
-# Gun Ladder: every kill is one step up (with five or more toys the first steps take two). The frying pan steals a step from the other one.
+# Gunk Game: every kill is one step up (with five or more toys the first steps take two). The frying pan steals a step from the other one.
 const STEPS := ["cork", "smg", "corn", "rifle", "toast", "staple", "balloon", "straw", "duck", "plunger"]
 var _lead := 0
 

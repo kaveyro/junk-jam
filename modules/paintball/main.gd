@@ -1,5 +1,5 @@
 extends Shooter
-# Splat Attack: the floor is a picture with a few dots per metre. The host sends blots, every computer paints the same ones.
+# Splatoof: the floor is a picture with a few dots per metre. The host sends blots, every computer paints the same ones.
 const D := 3                             # dots per metre
 var dots := PackedByteArray()            # 0 none, 1 red, 2 blue, 3 cannot be painted
 var tex := PackedByteArray()

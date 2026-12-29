@@ -22,7 +22,7 @@ const PROPS := {                 # width, depth, height, round, name
 	"radio": [3, 2, 1.9, false, ["Radio", "Radio"]], "toaster": [3, 2, 2.0, false, ["Toaster", "Toaster"]], "car": [4, 2, 1.0, false, ["Toy car", "Spielzeugauto"]], "boot": [3, 2, 2.0, false, ["Boot", "Stiefel"]],
 	"dice": [1, 1, 1.0, false, ["Dice", "Würfel"]], "battery": [2, 1, 1.0, false, ["Battery", "Batterie"]], "tools": [4, 2, 1.5, false, ["Toolbox", "Werkzeugkiste"]], "gift": [2, 2, 1.5, false, ["Present", "Geschenk"]], "bricks": [3, 1, 1.0, false, ["Toy bricks", "Bausteine"]]}
 const MARKS := {"a": ["Start red", "Start Rot"], "b": ["Start blue", "Start Blau"], "f": ["Start for all", "Start für alle"], "x": ["Bomb site", "Ladungsplatz"], "h": ["Plaster (heals)", "Pflaster (heilt)"]}
-const MODES := {"circuit": ["Short Circuit", "Kurzschluss"], "ladder": ["Gun Ladder", "Waffenleiter"], "escort": ["Push the Cart", "Schieb den Karren"], "paintball": ["Splat Attack", "Farbschlacht"]}
+const MODES := {"circuit": ["Counter-Steak", "Counter-Steak"], "ladder": ["Gunk Game", "Gähn Game"], "escort": ["Ovenwatch", "Oberwatschn"], "paintball": ["Splatoof", "Platschoon"]}
 
 var d := {}
 var w := 0

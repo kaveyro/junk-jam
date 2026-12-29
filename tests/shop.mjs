@@ -1,4 +1,4 @@
-// Short Circuit in an invisible browser: the shop, a walk, and how many sounds start per second (a hum = hundreds).   node tests/shop.mjs [url]   -> shots/shop_*.jpg
+// Counter-Steak in an invisible browser: the shop, a walk, and how many sounds start per second (a hum = hundreds).   node tests/shop.mjs [url]   -> shots/shop_*.jpg
 import { Page, end, cmd } from './web.mjs';
 const base = process.argv[2] || 'http://127.0.0.1:8787', wait = ms => new Promise(r => setTimeout(r, ms));
 const h = await Page.open(base, 1280, 720); await h.until('window.READY', 40);

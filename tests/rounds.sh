@@ -1,5 +1,5 @@
 #!/bin/bash
-# Who wins the rounds of Short Circuit when bots play?   bash tests/rounds.sh [map=garagenflohmarkt]
+# Who wins the rounds of Counter-Steak when bots play?   bash tests/rounds.sh [map=garagenflohmarkt]
 cd "$(dirname "$0")/.."; export G=/c/Godot/Godot_v4.8-stable_win64_console.exe D=$(mktemp -d); m=${1:-map=garagenflohmarkt}; export m
 for n in 2 3 4 5 6 7 8; do for s in 1000 2000 3000; do echo $n $s; done; done | xargs -P 7 -L1 bash -c 'timeout 55 $G --headless --path . -- test contract mod=circuit n=$0 seed=$1 $m quick rounds > $D/$0$1.txt 2>&1'
 grep -h "ERROR\|  at:" $D/*.txt | sort | uniq -c | head -5

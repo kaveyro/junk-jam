@@ -1,5 +1,5 @@
 extends Shooter
-# Push the Cart: one cart with a birthday cake in the middle, both teams push it towards the other side. More toys at the cart = faster.
+# Ovenwatch: one cart with a birthday cake in the middle, both teams push it towards the other side. More toys at the cart = faster.
 # S.s: metres along the track (red start 0, blue start end)   S.n: how many of each team stand at it   S.ph: 0 choose, 1 push
 const NEAR := 3.3
 var want := {}

@@ -1,5 +1,5 @@
 extends Shooter
-# Short Circuit: attackers arm an alarm clock at a site, defenders stop them. No second life within a round, marbles buy better things for the next one.
+# Counter-Steak: attackers arm an alarm clock at a site, defenders stop them. No second life within a round, marbles buy better things for the next one.
 # S.ph: 0 shop, 1 play, 2 end    S.b: [0 carried 1 lies 2 armed, place, seconds left]    S.at: attacking team    S.m: marbles    S.dr: guns on the floor [[key, gun, place], …]
 # A kit is a number: main gun (3 bits) | band 8 | flour 16 | flashes 32, 64 | paint 128. So nobody has to send lists around.
 const NEED := 4
