@@ -1,9 +1,17 @@
 class_name Devices
 # Reads gamepads, keyboard and mouse into a Pad.
 static var wheel := 0
+static var moved := 0.0                  # how far the mouse went lately
 
 static func k(c: int) -> bool: return Input.is_physical_key_pressed(c)
 static func dead(v: Vector2) -> Vector2: return v if v.length() > .22 else Vector2.ZERO
+
+static func _pad(d: int) -> Array:       # [stick, second stick, [A, B, C]]
+	var m := dead(Vector2(Input.get_joy_axis(d, JOY_AXIS_LEFT_X), Input.get_joy_axis(d, JOY_AXIS_LEFT_Y)))
+	m += Vector2(int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_RIGHT)) - int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_LEFT)), int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_DOWN)) - int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_UP)))
+	var a := dead(Vector2(Input.get_joy_axis(d, JOY_AXIS_RIGHT_X), Input.get_joy_axis(d, JOY_AXIS_RIGHT_Y)))
+	var b := [Input.is_joy_button_pressed(d, JOY_BUTTON_A) or Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT) > .4, Input.is_joy_button_pressed(d, JOY_BUTTON_B) or Input.is_joy_button_pressed(d, JOY_BUTTON_X) or Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT) > .4, Input.is_joy_button_pressed(d, JOY_BUTTON_Y) or Input.is_joy_button_pressed(d, JOY_BUTTON_RIGHT_SHOULDER)]
+	return [m, a, b]
 
 static func read(s: Dictionary, p: Pad, g: Game) -> void:
 	if Game.testing: return
@@ -14,16 +22,17 @@ static func read(s: Dictionary, p: Pad, g: Game) -> void:
 			m = Vector2(int(k(KEY_D)) - int(k(KEY_A)), int(k(KEY_S)) - int(k(KEY_W)))
 			var ui := g.hud.mouse_over_ui()
 			b = [k(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not ui, k(KEY_SHIFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not ui, k(KEY_E) or k(KEY_Q)]
-			if g.mod and g.mod.has_method("mouse_aim"): a = g.mod.mouse_aim(s.id)
+			if g.both(s):                       # the gamepad beside it: what was touched last counts, never both
+				var q := _pad(g.mate); var on_k: bool = m != Vector2.ZERO or true in b or moved > 25; var on_p: bool = q[0] != Vector2.ZERO or q[1] != Vector2.ZERO or true in q[2]; moved *= .85
+				var now := "kbm" if g.mouse_only() or on_k and not on_p else "pad" if on_p and not on_k else g.using
+				if now != g.using: g.using = now; g.hud.device_changed()
+				if now == "pad": m = q[0]; a = q[1]; b = q[2]
+			if g.paddev(s) < 0 and g.mod and g.mod.has_method("mouse_aim"): a = g.mod.mouse_aim(s.id)
 		"kb2":
 			m = Vector2(int(k(KEY_RIGHT)) - int(k(KEY_LEFT)), int(k(KEY_DOWN)) - int(k(KEY_UP)))
 			b = [k(KEY_PERIOD) or k(KEY_KP_0), k(KEY_COMMA) or k(KEY_KP_1), k(KEY_MINUS) or k(KEY_SLASH) or k(KEY_KP_2)]
 		"pad":
-			var d := int(s.dev.substr(4))
-			m = dead(Vector2(Input.get_joy_axis(d, JOY_AXIS_LEFT_X), Input.get_joy_axis(d, JOY_AXIS_LEFT_Y)))
-			m += Vector2(int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_RIGHT)) - int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_LEFT)), int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_DOWN)) - int(Input.is_joy_button_pressed(d, JOY_BUTTON_DPAD_UP)))
-			a = dead(Vector2(Input.get_joy_axis(d, JOY_AXIS_RIGHT_X), Input.get_joy_axis(d, JOY_AXIS_RIGHT_Y)))
-			b = [Input.is_joy_button_pressed(d, JOY_BUTTON_A) or Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT) > .4, Input.is_joy_button_pressed(d, JOY_BUTTON_B) or Input.is_joy_button_pressed(d, JOY_BUTTON_X) or Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT) > .4, Input.is_joy_button_pressed(d, JOY_BUTTON_Y) or Input.is_joy_button_pressed(d, JOY_BUTTON_RIGHT_SHOULDER)]
+			var q := _pad(int(s.dev.substr(4))); m = q[0]; a = q[1]; b = q[2]
 	p.move = m.limit_length(1.0); p.aim = a.limit_length(1.0)
 	for i in 3: p.press(i, b[i])
 	if g.mod and g.mod.has_method("local_input"): p.ext = g.mod.local_input(s.id, p)

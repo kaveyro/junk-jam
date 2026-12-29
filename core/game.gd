@@ -89,6 +89,33 @@ func my_seats() -> Array: return seats.filter(local)
 func own_screen() -> int:                # seat that has this screen for itself, otherwise 0
 	var a := my_seats()
 	return a[0].id if a.size() == 1 and a[0].kind != "phone" else 0
+
+# One person may use keyboard, mouse and a gamepad at once: the seat stays "kbm", the gamepad (mate) belongs to it on this computer only.
+# What was touched last counts (Devices.read), so nobody else has to know.
+var mate := -1                          # number of that gamepad, -1 = none
+var using := "kbm"                      # what the person is holding right now: kbm or pad
+func mate_on() -> bool: return mate >= 0 and mate in Input.get_connected_joypads()
+func both(s: Dictionary) -> bool: return s.get("kind", "") == "kbm" and local(s) and mate_on()
+func kinds(s: Dictionary) -> Array: return ["pad", "kbm"] if both(s) else [s.kind]
+func paddev(s: Dictionary) -> int:      # the gamepad this seat is played with at the moment, otherwise -1
+	if s.get("kind", "") == "pad": return int(s.dev.substr(4))
+	return mate if using == "pad" and both(s) else -1
+func mouse_only() -> bool: return numbered() and flow.phase in ["intro", "play"]
+func set_mate(dev: int) -> void: mate = dev; using = "kbm" if dev < 0 else "pad"; hud.seats_changed(); hud.device_changed()
+func _is_mate(dev: int) -> bool:         # does this gamepad belong to the person at the keyboard? Then it does not join.
+	var a := my_seats(); var k := a.filter(func(s: Dictionary) -> bool: return s.kind == "kbm")
+	if k.is_empty() or a.any(func(s: Dictionary) -> bool: return s.dev == "pad:%d" % dev): return false
+	if dev == mate:
+		if mouse_only(): hud.pop(["Mouse and keyboard now!", "Jetzt Maus und Tastatur!"])
+		return true
+	if hud._dlg == "who":                 # the question is open: its gamepad answers, others wait
+		if dev != hud.asked: get_viewport().set_input_as_handled()
+		return true
+	if a.size() > 1 or mate_on(): return false
+	if mate >= 0 or flow.phase != "lobby": set_mate(dev)       # plugged in again, or picked up in the middle of a game
+	else: hud.who(dev)
+	get_viewport().set_input_as_handled(); return true
+
 func pad(id: int) -> Pad:
 	if not pads.has(id): pads[id] = Pad.new()
 	return pads[id]
@@ -155,18 +182,20 @@ func _seats_changed() -> void:
 	hud.seats_changed()
 
 func _joy(dev: int, on: bool) -> void:
+	if dev == mate: using = "kbm"; hud.seats_changed(); hud.device_changed()
 	for s in seats:
 		if s.peer == net.id() and s.dev == "pad:%d" % dev:
 			if on: add_seat("pad", s.dev, s.name)
 			elif flow.phase == "lobby": drop_seat(s.id)
 			else: drop_seat(s.id); hud.pop([s.name + ": gamepad lost, a bot takes over", s.name + ": Controller weg, ein Bot übernimmt"])
 
-var _kbm_used := false                    # the seat at the keyboard is there from the start; if nobody touches it, it makes room for phones and gamepads
+var _kbm_used := false                    # the seat at the keyboard is there from the start; if nobody touches it, it makes room for phones
 func _free_kbm() -> void:
-	if _kbm_used or flow.phase != "lobby": return
+	if _kbm_used or mate >= 0 or flow.phase != "lobby": return
 	for s in seats: if s.peer == net.id() and s.dev == "kbm": drop_seat(s.id); return
 
 func _input(e: InputEvent) -> void:      # unknown devices join with their main button
+	if e is InputEventMouseMotion: Devices.moved += e.relative.length(); return
 	if hud.typing(): return
 	var kind := ""; var dev := ""
 	if e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_A, JOY_BUTTON_START]: kind = "pad"; dev = "pad:%d" % e.device
@@ -174,10 +203,10 @@ func _input(e: InputEvent) -> void:      # unknown devices join with their main 
 		if e.physical_keycode in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_E]: _kbm_used = true
 		if e.physical_keycode == KEY_SPACE: kind = "kbm"; dev = "kbm"
 		elif e.physical_keycode in [KEY_PERIOD, KEY_KP_0]: kind = "kb2"; dev = "kb2"
-	if kind.is_empty(): return
+	if kind.is_empty() or kind == "pad" and _is_mate(e.device): return
 	for s in seats: if s.peer == net.id() and s.dev == dev and not s.get("gone", false): return
 	if flow.phase != "lobby" and not seats.any(func(s: Dictionary) -> bool: return s.dev == dev and s.peer == net.id()): return
-	if kind == "pad": _free_kbm()
+	if kind == "pad" and mate == e.device: mate = -1
 	add_seat(kind, dev, my_name() if kind == "kbm" else L.t("Player", "Spieler") + " %d" % (seats.size() + 1))
 	Sfx.play("join"); get_viewport().set_input_as_handled()
 
@@ -216,7 +245,7 @@ func _phone_state(c: int) -> void:
 func buzz(id: int, ms := 180) -> void:       # the controller of a seat trembles, if it belongs to this computer
 	var s := seat(id)
 	if testing or s.peer != net.id(): return
-	if s.kind == "pad": Input.start_joy_vibration(int(s.dev.substr(4)), .35, .7, ms / 1000.0)
+	if paddev(s) >= 0: Input.start_joy_vibration(paddev(s), .35, .7, ms / 1000.0)
 	elif s.kind == "phone": phones.send(int(s.dev.substr(6)), {"t": "buzz", "ms": ms})
 
 func phone_gone(c: int) -> void:
@@ -273,8 +302,8 @@ func _form_devices() -> void:            # up to four options can be picked with
 		var f: Dictionary = mine[id]; var s := seat(id)
 		if s.kind == "phone" or f.t != "choice" or f.o.size() > 4 or hud.typing() or numbered(): continue
 		var k := -1
-		if s.kind == "pad":
-			var d := int(s.dev.substr(4))
+		var d := paddev(s)
+		if d >= 0:
 			for i in 4: if Input.is_joy_button_pressed(d, [JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_B, JOY_BUTTON_A][i]) or Input.is_joy_button_pressed(d, [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN][i]): k = i
 		var m := pad(id).move
 		if k < 0 and m.length() > .7: k = (0 if m.x < 0 else 2) if absf(m.x) > absf(m.y) else (1 if m.y < 0 else 3)
@@ -499,7 +528,7 @@ func step(dt: float) -> void:
 				pad(s.id).latch()
 				if _t > .6 and pad(s.id).hit[0]: ready_up(s.id)
 				if not _ready_ids.has(s.id): all = false
-			var wait: float = {"intro": 25.0, "result": 14.0, "final": 1e9}[flow.phase]
+			var wait: float = {"intro": 60.0 if numbered() else 25.0, "result": 14.0, "final": 1e9}[flow.phase]
 			if _t > 1.2 and (all and human) or _t > wait or (testing and _t > .2 and flow.phase != "final"):
 				if flow.phase == "intro": _over_t = 0; _start_play()
 				elif flow.phase == "result": _after_result()
@@ -525,6 +554,7 @@ func _start_play() -> void:
 	mod.time = 0; flow.phase = "play"; _go(flow)
 	send_fx("say", [["Go!", "Los!"]]); send_fx("snd", ["go", 1.0])
 
+var _hands := ""
 var _shown := ""
 func _from_page() -> void:                 # for tests/web.mjs and web/shader.mjs: start a game from outside ("+" fills up with bots, "lobby" goes back)
 	var p: Variant = JavaScriptBridge.eval("var p=window.PLAY||'';window.PLAY='';p", true)
@@ -541,5 +571,6 @@ func _from_page() -> void:                 # for tests/web.mjs and web/shader.mj
 
 func _process(dt: float) -> void:
 	if OS.has_feature("web") and _shown != flow.phase: _shown = flow.phase; JavaScriptBridge.eval("window.PHASE='%s'" % _shown, true)
+	if OS.has_feature("web") and _hands != using + str(my_seats().size()): _hands = using + str(my_seats().size()); JavaScriptBridge.eval("window.HANDS='%s'" % _hands, true)      # for tests/both.mjs
 	if OS.has_feature("web") and is_host() and Engine.get_process_frames() % 30 == 0: _from_page()
 	if mod and mod.is_inside_tree(): mod.view(dt); mod.shake_view(dt)

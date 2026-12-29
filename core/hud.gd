@@ -102,7 +102,7 @@ func _fill_seats() -> void:
 	for s in g.seats:
 		var c: Color = Game.COLORS[s.col]; var p := UI.panel(c, 16, 12, 6); p.custom_minimum_size.x = 168; var v := UI.col(2); p.add_child(v)
 		var fg := UI.DARK if c.get_luminance() > .2 else UI.CREAM
-		v.add_child(UI.text(s.name, 25, fg, 900, true)); v.add_child(UI.text({"kbm": L.t("Keyboard + mouse", "Tastatur + Maus"), "kb2": L.t("Arrow keys", "Pfeiltasten"), "pad": "Controller", "phone": L.t("Phone", "Handy"), "bot": "Bot"}[s.kind] + ("" if s.peer == g.net.id() or s.kind == "bot" else "  ·  online"), 17, Color(fg, .75), 700, true))
+		v.add_child(UI.text(s.name, 25, fg, 900, true)); v.add_child(UI.text({"kbm": L.t("Keyboard + mouse", "Tastatur + Maus"), "kb2": L.t("Arrow keys", "Pfeiltasten"), "pad": "Controller", "phone": L.t("Phone", "Handy"), "bot": "Bot"}[s.kind] + ("\n+ Controller" if g.both(s) else "") + ("" if s.peer == g.net.id() or s.kind == "bot" else "  ·  online"), 17, Color(fg, .75), 700, true))
 		if s.peer == g.net.id() or g.is_host():
 			var r := UI.row(6); r.alignment = BoxContainer.ALIGNMENT_CENTER
 			for x in [["●", g.cycle_color], ["✕", g.drop_seat]]:
@@ -110,12 +110,13 @@ func _fill_seats() -> void:
 				for st in ["normal", "hover", "pressed"]: (b.get_theme_stylebox(st) as StyleBoxFlat).set_content_margin_all(5); (b.get_theme_stylebox(st) as StyleBoxFlat).content_margin_left = 14; (b.get_theme_stylebox(st) as StyleBoxFlat).content_margin_right = 14
 				r.add_child(b)
 			v.add_child(UI.gap(3)); v.add_child(_dress_button(s.id)); v.add_child(r)
+			if g.both(s): var o := UI.button(L.t("Unlink controller", "Controller lösen"), g.set_mate.bind(-1), Color("#e2cfa6"), 15); o.focus_mode = Control.FOCUS_NONE; v.add_child(o)
 		seatbar.add_child(p)
 	if g.seats.size() < Game.MAX:
 		var p := UI.panel(Color(UI.DARK, .72), 16, 12, 0); var v := UI.col(4); p.add_child(v)
 		v.add_child(UI.text(L.t("Join: ", "Mitmachen: ") + L.t("gamepad A / ✕, Space or full stop", "Controller A / ✕, Leertaste, Punkt"), 20, UI.CREAM, 800, true))
 		if g.is_host(): var b := UI.button(L.t("+ Bot", "+ Bot"), g.add_bot, UI.GOLD, 20); v.add_child(b)
-		if OS.has_feature("web") and not g.seats.any(func(s: Dictionary) -> bool: return s.kind == "pad"):      # see web/page/ps5.js
+		if OS.has_feature("web") and not g.mate_on() and not g.seats.any(func(s: Dictionary) -> bool: return s.kind == "pad"):      # see web/page/ps5.js
 			var b := UI.button(L.t("PS5 controller not reacting?", "PS5-Controller reagiert nicht?"), func() -> void: JavaScriptBridge.eval("window.PS5&&window.PS5()", true), Color("#e2cfa6"), 16); b.focus_mode = Control.FOCUS_NONE; v.add_child(b)
 		seatbar.add_child(p)
 
@@ -145,6 +146,19 @@ func close() -> void:
 	_clear(dialog); dialog.mouse_filter = Control.MOUSE_FILTER_IGNORE; _dlg = ""; screen.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	if g.flow.phase == "lobby" and screen.get_child_count():
 		for b in screen.get_child(0).get_children(): if b is Button: b.grab_focus(); break
+
+var asked := -1
+func who(dev: int) -> void:              # a gamepad beside the keyboard: the same person or somebody else?
+	asked = dev
+	var v := _open("who", L.t("Whose controller is this?", "Wem gehört der Controller?"), 860)
+	var me_ := UI.button(L.t("It's me", "Das bin ich"), func() -> void: close(); Sfx.play("join"); g.set_mate(dev), UI.ORANGE, 36); v.add_child(me_)
+	v.add_child(UI.wrap(UI.text(L.t("One character for both. Switch between controller and mouse + keyboard whenever you like.", "Eine Figur für beides. Du wechselst jederzeit zwischen Controller und Maus mit Tastatur."), 24, UI.BROWN, 700), 780))
+	v.add_child(UI.gap(6)); v.add_child(UI.button(L.t("Another player", "Noch jemand"), func() -> void: close(); Sfx.play("join"); g.add_seat("pad", "pad:%d" % dev, L.t("Player", "Spieler") + " %d" % (g.seats.size() + 1)), UI.TEAL, 30))
+	v.add_child(UI.wrap(UI.text(L.t("Two players share this screen. Shooters and games with typing are left out then.", "Ihr spielt zu zweit an diesem Bildschirm. Shooter und Spiele zum Tippen fallen dann weg."), 24, UI.BROWN, 700), 780)); UI.focus(me_)
+
+var _rows := {}                         # intro: the line with the buttons of each device
+func device_changed() -> void:           # the device in the hand is bright, the other one pale
+	for k: String in _rows: if is_instance_valid(_rows[k]): _rows[k].modulate.a = 1.0 if _rows.size() < 2 or g.using == k or not k in ["kbm", "pad"] or not g.my_seats().any(g.both) else .45
 
 func _setup(mode: String) -> void:
 	tab = mode
@@ -236,7 +250,11 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel") or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START:
 		if _dlg: close()
 		elif g.flow.phase != "lobby": _pause()
+		elif g.is_host() and e is InputEventJoypadButton: _setup(tab if tab else "board")
 		get_viewport().set_input_as_handled()
+	elif _dlg and e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B: close(); get_viewport().set_input_as_handled()
+	elif _dlg and e is InputEventJoypadButton and e.button_index == JOY_BUTTON_A:      # only in windows: elsewhere A jumps and answers
+		var a := InputEventAction.new(); a.action = "ui_accept"; a.pressed = e.pressed; Input.parse_input_event(a); get_viewport().set_input_as_handled()
 	elif e is InputEventKey and e.pressed and e.keycode == KEY_F11: Cfg.d.full = not Cfg.d.full; get_window().mode = Window.MODE_FULLSCREEN if Cfg.d.full else Window.MODE_WINDOWED; Cfg.save()
 
 func _pause() -> void:
@@ -262,15 +280,17 @@ func _intro() -> void:
 	b.add_child(UI.wrap(UI.text(L.p(m.tag), 34, UI.DARK, 800), 1000))
 	if g.flow.get("cross", ""):
 		var x: Dictionary = Game.CROSS[g.flow.cross]; var cp := UI.panel(UI.DARK, 14, 14, 0); cp.add_child(UI.text(L.t("CROSSED WITH  ", "GEKREUZT MIT  ") + L.p(x.name) + "  ·  " + L.p(x.tag), 28, UI.GOLD, 900, true)); b.add_child(cp)
-	var kinds := []
-	for s in g.my_seats(): if not s.kind in kinds: kinds.append(s.kind)
+	var kinds := []; _rows.clear(); var two := g.my_seats().any(g.both)
+	for s in g.my_seats(): for k: String in g.kinds(s): if not k in kinds and not (k == "pad" and m.need == "mouse"): kinds.append(k)
+	if two and m.need != "": var tp := UI.panel(UI.ORANGE, 14, 12, 0); tp.add_child(UI.text(L.t("Take mouse and keyboard now!", "Jetzt Maus und Tastatur nehmen!") if m.need == "mouse" else L.t("Keep mouse and keyboard within reach!", "Maus und Tastatur bereithalten!"), 30, UI.DARK, 1000, true)); b.add_child(tp)
 	for k: String in kinds:
 		var r := UI.row(26); r.add_child(UI.text({"kbm": L.t("Keyboard", "Tastatur"), "kb2": L.t("Arrows", "Pfeile"), "pad": "Controller", "phone": L.t("Phone", "Handy")}[k], 22, UI.ORANGE, 900))
 		if m.need == "secret": r.add_child(UI.text(L.t("Answer on your phone or your own screen", "Antworten auf dem Handy oder am eigenen Bildschirm"), 22, UI.BROWN, 800))
-		else: for i in m.btn.size(): r.add_child(UI.text(Devices.label(k, i) + ": " + L.p(m.btn[i]), 22, UI.BROWN, 800))
-		b.add_child(r)
+		else: for i in m.btn.size(): r.add_child(UI.text(("" if m.need == "mouse" and i in [1, 2] else Devices.label(k, i) + ": ") + L.p(m.btn[i]), 22, UI.BROWN, 800))
+		b.add_child(r); _rows[k] = r
+	device_changed()
 	if not g.mod.team.is_empty(): b.add_child(_teams())
-	b.add_child(_ready_row(L.t("Press A to get ready", "A drücken, wenn ihr bereit seid")))
+	b.add_child(_ready_row(L.t("Press Space to get ready", "Leertaste drücken, wenn ihr bereit seid") if m.need == "mouse" else L.t("Press A to get ready", "A drücken, wenn ihr bereit seid"), m.need == "mouse"))
 	UI.ignore(p); _bounce_later(p)
 
 func _bounce_later(c: Control) -> void: await get_tree().process_frame; if is_instance_valid(c): UI.bounce(c, .85, .3)
@@ -281,8 +301,8 @@ func _teams() -> Control:
 		var names := g.mod.ids.filter(func(i: int) -> bool: return g.mod.team[i] == t).map(func(i: int) -> String: return g.nm(i)); var p := UI.panel(Game.TEAMS[t], 12, 12, 0); p.add_child(UI.text(", ".join(names), 25, UI.CREAM, 900, true)); r.add_child(UI.grow(p))
 	return r
 
-func _ready_row(hint: String) -> Control:
-	var r := UI.row(10); r.add_child(UI.grow(UI.text(hint + "   (" + L.t("Space, gamepad A / ✕, phone A", "Leertaste, Controller A / ✕, Handy A") + ")", 21, UI.BROWN, 800)))
+func _ready_row(hint: String, keys := false) -> Control:
+	var r := UI.row(10); r.add_child(UI.grow(UI.text(hint + ("" if keys else "   (" + L.t("Space, gamepad A / ✕, phone A", "Leertaste, Controller A / ✕, Handy A") + ")"), 21, UI.BROWN, 800)))
 	for s in g.seats: if not Game.is_bot(s): var d := Panel.new(); d.custom_minimum_size = Vector2(34, 34); d.add_theme_stylebox_override("panel", UI.sty(Color(Game.COLORS[s.col], .25), 17, 0)); dots[s.id] = d; r.add_child(d)
 	return r
 

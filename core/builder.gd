@@ -159,7 +159,7 @@ class Mini extends PanelContainer:
 		look = Look.clean(Game.me.seat(id).get("look", {})); _cnt = Game.me.pad(id).cnt.duplicate(); UI.ignore(self); _text()
 	func _text() -> void: var k: String = Builder.ORDER[row]; _t1.text = L.p(Look.TITLE[k]) + "  %d/%d" % [row + 1, Builder.ORDER.size()]; _t2.text = "<  %s  >" % ("●●●" if k in ["c1", "c2"] else Look.title(k, look[k]) + (L.t("  (B: paint)", "  (B: malen)") if k == "back" and look.back == Look.FLAG and Game.me.seat(id).kind == "phone" else "")); _t2.add_theme_color_override("font_color", (Look.COLORS[look[k]] as Color).lightened(.12) if k in ["c1", "c2"] else UI.CREAM)
 	func _input(e: InputEvent) -> void:       # this gamepad must not move the menu meanwhile
-		if (e is InputEventJoypadButton or e is InputEventJoypadMotion) and Game.me.seat(id).dev == "pad:%d" % e.device: get_viewport().set_input_as_handled()
+		if (e is InputEventJoypadButton or e is InputEventJoypadMotion) and Game.me.paddev(Game.me.seat(id)) == e.device: get_viewport().set_input_as_handled()
 	func _process(dt: float) -> void:
 		var p := Game.me.pad(id); _wait -= dt
 		if stage and stage.figs.has(id): var q := stage.cam.unproject_position(stage.figs[id].position + Vector3.UP * 2.7); position = (q - Vector2(size.x / 2, size.y + 118 * (Game.me.seat_ids().find(id) % 2))).clamp(Vector2(20, 20), get_viewport_rect().size - size - Vector2(20, 20))

@@ -10,6 +10,7 @@ Ein Partyspiel für 2 bis 8 Leute: Auf einem Dachboden erwacht der Krempel zum L
 
 - **Am selben Bildschirm:** Seite am großen Bildschirm öffnen. Mitspielen mit Controller (A), Tastatur (Leertaste, eine zweite Person mit Pfeilen und Punkt) oder Handy (QR-Code oben rechts, geht auch ohne gleiches WLAN).
 - **Online:** Den Raumcode aus vier Buchstaben weitergeben. Die anderen öffnen dieselbe Seite und tippen ihn unter „Online spielen“ ein, oder öffnen gleich `…workers.dev/#CODE`.
+- **Controller und Maus zusammen:** In der Lobby A auf dem Controller drücken und „Das bin ich“ wählen. Dann wechselst du jederzeit zwischen Controller und Maus mit Tastatur, zum Beispiel Controller fürs Rennen und Maus für Shooter.
 - **Allein ausprobieren:** Bots in der Lobby dazunehmen, dann „Einzelspiel“.
 
 Drei Arten zu spielen: **Brettspiel** (vier Bretter), **Mixtape** (Spiele hintereinander, einzeln abwählbar) und **Einzelspiel**. Manchmal wird ein Spiel **gekreuzt**, zum Beispiel mit Mondschwerkraft oder Glatteis.
@@ -41,6 +42,7 @@ Drei Arten zu spielen: **Brettspiel** (vier Bretter), **Mixtape** (Spiele hinter
 | Alle Spiele nacheinander, Host und Gast | `node tests/tour.mjs karts,fish` |
 | PS5-Controller im Steam-Modus (`web/page/ps5.js`) | `node tests/ps5.mjs` |
 | Kaputte Nachrichten von Gast und Handy | `bash tests/fuzz.sh` |
+| Controller und Maus in einer Hand | `node tests/both.mjs`, `node tests/unplug.mjs` |
 | Lobby, Gamepads, Maus | `node tests/lobby.mjs`, `node tests/pad.mjs`, `node tests/aim.mjs` |
 | Shader neu mitschneiden | `bash web/shaders.sh 1/3`, `2/3`, `3/3`, dann `join` und neu bauen |
 | Vorschaubilder | `bash tools/thumbs.sh soccer` |

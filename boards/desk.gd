@@ -117,7 +117,7 @@ func _asks() -> void:
 	var s := UI.row(8); s.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(s)
 	for i in b.ids if _ph != "ask" else K.asked: var p := UI.panel(g.color(i), 10, 7, 0); var h := UI.row(6); p.add_child(h); h.add_child(UI.text(g.nm(i), 19, ink(g.color(i)), 900)); var t := UI.text("", 19, ink(g.color(i)), 1000); h.add_child(t); s.add_child(p); ticks[i] = [p, t]
 	bar = ProgressBar.new(); bar.show_percentage = false; bar.custom_minimum_size = Vector2(620, 12); bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; bar.add_theme_stylebox_override("background", UI.sty(Color(UI.DARK, .6), 6, 0)); bar.add_theme_stylebox_override("fill", UI.sty(UI.GOLD, 6, 0)); bar.max_value = 1; bar.mouse_filter = Control.MOUSE_FILTER_IGNORE; bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; var br := UI.row(12); br.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(br); br.add_child(bar); secs = UI.outline(UI.text("", 30, UI.CREAM, 1000), 10); secs.custom_minimum_size.x = 60; br.add_child(secs)
-	var kinds := {}; for i: int in mine: kinds[g.seat(i).kind] = 1
+	var kinds := {}; for i: int in mine: for k: String in g.kinds(g.seat(i)): kinds[k] = 1
 	if kinds: v.add_child(UI.outline(UI.text("◀ ▲ ▶ ▼   " + "   ·   ".join(["kbm", "kb2", "pad"].filter(func(k: String) -> bool: return kinds.has(k)).map(func(k: String) -> String: return {"kbm": L.t("Keyboard: A W D S", "Tastatur: A W D S") + (L.t(" or click", " oder Klick") if solo else ""), "kb2": L.t("Arrow keys", "Pfeiltasten"), "pad": L.t("Controller: stick or D-pad", "Controller: Stick oder Steuerkreuz")}[k])), 21, UI.CREAM, 800, true), 8))
 	put(v, Control.PRESET_CENTER_BOTTOM, Vector2(0, -14), ask); if not solo: UI.ignore(v)
 

@@ -72,12 +72,13 @@ static func order() -> Array:          # final ranking: cartridges on the board,
 	return a
 
 func _undress(id: int) -> void:
+	if Game.me.seat(id).get("kind", "") == "kbm" and Game.me.local(Game.me.seat(id)): Cfg.d.look = Game.me.seat(id).look.duplicate(); Cfg.save()
 	if is_instance_valid(_mini.get(id)): _mini[id].queue_free()
 	_mini.erase(id)
 func dress(id: int) -> void:             # button C: change clothes
 	var g := Game.me; var s := g.seat(id)
 	if g.hud._dlg != "" or not g.local(s): return
-	if s.kind in ["kbm", "kb2"]: Builder.open(g.hud, id); return
+	if s.kind in ["kbm", "kb2"] and g.paddev(s) < 0: Builder.open(g.hud, id); return
 	if _mini.has(id): _undress(id); Sfx.play("pop"); return
 	var m := Builder.Mini.new(); m.id = id; m.stage = self; _mini[id] = m; g.hud.screen.add_child(m); Sfx.play("pop")
 

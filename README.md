@@ -17,6 +17,7 @@ A party game for 2 to 8 players. In an attic, the junk comes to life and plays a
 
 - **On one screen:** open the page on the big screen. Join with a controller (A / ✕), the keyboard (Space, a second person uses the arrow keys and the period key) or a phone (scan the QR code, no shared Wi-Fi needed).
 - **Online:** pass on the four-letter room code. The others open the same page and type it in under "Play online".
+- **Controller and mouse together:** press A on the controller in the lobby and pick "It's me". Then you switch between controller and mouse + keyboard whenever you like, for example controller for racing and mouse for shooters.
 - **On your own:** add bots in the lobby.
 
 There are three ways to play: **Board game**, **Mixtape** (one game after the other) and **Single game**. Only games that fit the number of players and their devices come up. Shooters need mouse and keyboard and a screen for everybody.
