@@ -1,0 +1,361 @@
+{
+ "name": [
+  "The Garden Shed",
+  "Der Gartenschuppen"
+ ],
+ "tag": [
+  "The robot mower drives towards you. Its number says how far.",
+  "Der Mähroboter kommt euch entgegen. Seine Zahl verrät, wie weit."
+ ],
+ "look": {
+  "top": "#3f5f86",
+  "low": "#f3b779",
+  "sun": "#ffcf94",
+  "angle": [
+   -44,
+   -48,
+   0
+  ],
+  "ground": "soil",
+  "a": "#8d6240",
+  "b": "#7b5334",
+  "moss": "#6f9a4a",
+  "moss2": "#8fb45a",
+  "wall": "#8a5f45",
+  "sky": "#f6b26b",
+  "tile": "lid",
+  "link": "#f3e2b8",
+  "under": "logs"
+ },
+ "main": {
+  "name": [
+   "Along the moss",
+   "Am Moos entlang"
+  ],
+  "n": 30,
+  "f": "cgctcectdcictocgctcxctcdcetocg",
+  "pts": [
+   [
+    -14,
+    7.5
+   ],
+   [
+    -17,
+    1
+   ],
+   [
+    -11,
+    -3
+   ],
+   [
+    -15,
+    -9
+   ],
+   [
+    -6,
+    -8.5
+   ],
+   [
+    1,
+    -6
+   ],
+   [
+    8,
+    -9
+   ],
+   [
+    15,
+    -7
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    17,
+    5
+   ],
+   [
+    9,
+    8
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    -6,
+    8.5
+   ]
+  ]
+ },
+ "ways": [
+  {
+   "name": [
+    "Over the tree stumps",
+    "Über die Baumstümpfe"
+   ],
+   "from": 4,
+   "to": 18,
+   "n": 6,
+   "f": "cgtecg",
+   "pts": [
+    [
+     -6,
+     -2.6,
+     0.7
+    ],
+    [
+     0,
+     -0.6,
+     1.5
+    ],
+    [
+     7,
+     -2,
+     0.8
+    ]
+   ]
+  },
+  {
+   "name": [
+    "Behind the gnome",
+    "Hinterm Zwerg vorbei"
+   ],
+   "from": 25,
+   "to": 1,
+   "n": 4,
+   "f": "ctgc",
+   "pts": [
+    [
+     -3,
+     2.8
+    ],
+    [
+     -9,
+     3.2
+    ]
+   ]
+  }
+ ],
+ "holes": [
+  [
+   13,
+   27
+  ],
+  [
+   27,
+   13
+  ]
+ ],
+ "hole": [
+  "%s: into the drainpipe and out the other end",
+  "%s: rein ins Abflussrohr, hinten wieder raus"
+ ],
+ "mech": {
+  "k": "mower",
+  "at": 15
+ },
+ "props": [
+  [
+   "watering",
+   -10,
+   -15,
+   0,
+   10,
+   1.2,
+   1
+  ],
+  [
+   "lantern",
+   1.5,
+   -14.5,
+   0,
+   0,
+   1.15
+  ],
+  [
+   "fence",
+   -24,
+   -15,
+   0,
+   25,
+   1.2
+  ],
+  [
+   "fence",
+   22,
+   -16,
+   0,
+   -12,
+   1.2
+  ],
+  [
+   "pot",
+   10,
+   -14.4,
+   0,
+   0,
+   1.5,
+   0
+  ],
+  [
+   "pot",
+   14.4,
+   -13.4,
+   0,
+   0,
+   1.1,
+   0
+  ],
+  [
+   "seeds",
+   6,
+   -14.4,
+   0,
+   -10,
+   1.2,
+   0
+  ],
+  [
+   "gnome",
+   -6.6,
+   5.6,
+   0,
+   15,
+   0.72
+  ],
+  [
+   "mushroom",
+   22,
+   -3,
+   0,
+   0,
+   1.4
+  ],
+  [
+   "mushroom",
+   20.8,
+   0.4,
+   0,
+   0,
+   0.9
+  ],
+  [
+   "mushroom",
+   -22,
+   -4,
+   0,
+   0,
+   1.5
+  ],
+  [
+   "snail",
+   21,
+   8,
+   0,
+   -60,
+   1.1,
+   4
+  ],
+  [
+   "trowel",
+   -22,
+   8,
+   0,
+   20,
+   1.2
+  ],
+  [
+   "grass",
+   -19.6,
+   -8,
+   0,
+   0,
+   1.2
+  ],
+  [
+   "grass",
+   19.8,
+   -9,
+   0,
+   0,
+   1.3
+  ],
+  [
+   "grass",
+   -1.5,
+   1.6,
+   0,
+   0,
+   0.8
+  ],
+  [
+   "grass",
+   5.6,
+   2,
+   0,
+   0,
+   0.9
+  ],
+  [
+   "grass",
+   10.8,
+   3.6,
+   0,
+   40,
+   1
+  ],
+  [
+   "mushroom",
+   8.8,
+   -5.2,
+   0,
+   0,
+   0.6
+  ],
+  [
+   "nut",
+   12,
+   11.4,
+   0,
+   20,
+   1.1,
+   0
+  ],
+  [
+   "screw",
+   -13,
+   12,
+   0,
+   70,
+   1.2,
+   0
+  ],
+  [
+   "grass",
+   3,
+   11.5,
+   0,
+   0,
+   0.7
+  ],
+  [
+   "apple",
+   19,
+   12,
+   0,
+   0,
+   0.9,
+   0
+  ],
+  [
+   "grass",
+   -12.6,
+   1,
+   0,
+   0,
+   0.8
+  ]
+ ]
+}

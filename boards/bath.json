@@ -1,0 +1,283 @@
+{
+ "name": [
+  "The Bathroom",
+  "Das Badezimmer"
+ ],
+ "tag": [
+  "The soap bars across the tub are quick. Every second round the water rises.",
+  "Über die Seifenstücke geht es schnell durch die Wanne. Jede zweite Runde steigt das Wasser."
+ ],
+ "look": {
+  "top": "#6a7fd0",
+  "low": "#ffe3e0",
+  "sun": "#fff0e6",
+  "angle": [
+   -56,
+   -30,
+   0
+  ],
+  "ground": "bath",
+  "a": "#b9c7ea",
+  "b": "#f0a9b4",
+  "wall": "#8db7d6",
+  "sky": "#2c3d6b",
+  "tile": "soap",
+  "link": "#ffffff",
+  "under": "none"
+ },
+ "main": {
+  "name": [
+   "Around the tub",
+   "Um die Wanne"
+  ],
+  "n": 28,
+  "f": "cctcgcetcicdcoctcxcgctceocgt",
+  "pts": [
+   [
+    -14,
+    7.5
+   ],
+   [
+    -15.5,
+    0
+   ],
+   [
+    -13,
+    -7.5
+   ],
+   [
+    -5,
+    -8.5
+   ],
+   [
+    3,
+    -7.6
+   ],
+   [
+    11,
+    -9
+   ],
+   [
+    16,
+    -4.5
+   ],
+   [
+    14.5,
+    2
+   ],
+   [
+    13.5,
+    8
+   ],
+   [
+    5,
+    7.4
+   ],
+   [
+    -4,
+    8.6
+   ]
+  ]
+ },
+ "ways": [
+  {
+   "name": [
+    "Across the tub",
+    "Quer durch die Wanne"
+   ],
+   "from": 2,
+   "to": 17,
+   "n": 8,
+   "f": "cgcecgdc",
+   "pts": [
+    [
+     -9.5,
+     0.4,
+     0.3
+    ],
+    [
+     -3,
+     -1.2,
+     0.35
+    ],
+    [
+     3,
+     1.2,
+     0.35
+    ],
+    [
+     9.5,
+     -0.4,
+     0.3
+    ]
+   ]
+  }
+ ],
+ "holes": [
+  [
+   13,
+   24
+  ],
+  [
+   24,
+   13
+  ]
+ ],
+ "hole": [
+  "%s: down the drain and out of the tap",
+  "%s: durch den Abfluss und aus dem Hahn wieder raus"
+ ],
+ "mech": {
+  "k": "tide",
+  "box": [
+   0,
+   0,
+   16.2,
+   7.4
+  ],
+  "to": 24
+ },
+ "props": [
+  [
+   "tub",
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "duck",
+   -8,
+   -15,
+   0,
+   25,
+   1.25
+  ],
+  [
+   "bottle",
+   0,
+   -14.8,
+   0,
+   0,
+   1.25,
+   4
+  ],
+  [
+   "bottle",
+   4.2,
+   -15.4,
+   0,
+   15,
+   1.0,
+   1
+  ],
+  [
+   "towel",
+   14.5,
+   -15.5,
+   0,
+   -10,
+   1.35,
+   1
+  ],
+  [
+   "window",
+   -19,
+   -20.4,
+   7,
+   0,
+   0.9
+  ],
+  [
+   "paste",
+   22,
+   -3,
+   0,
+   -30,
+   1.15,
+   0
+  ],
+  [
+   "brush",
+   -22,
+   1,
+   0,
+   20,
+   1.15,
+   1
+  ],
+  [
+   "soap",
+   22.5,
+   5,
+   0,
+   20,
+   1.4,
+   6
+  ],
+  [
+   "boat",
+   20.5,
+   -10,
+   0,
+   40,
+   1.1,
+   0
+  ],
+  [
+   "mug",
+   -22.5,
+   -8,
+   0,
+   0,
+   1.3,
+   2
+  ],
+  [
+   "ring",
+   -21,
+   10.5,
+   0,
+   0,
+   1.1,
+   0
+  ],
+  [
+   "soap",
+   9,
+   11.6,
+   0,
+   -20,
+   1,
+   2
+  ],
+  [
+   "button",
+   -9,
+   12,
+   0,
+   0,
+   0.8,
+   4
+  ],
+  [
+   "ball",
+   21,
+   11,
+   0,
+   0,
+   1.0,
+   1
+  ],
+  [
+   "sock",
+   -15.5,
+   -13.5,
+   0,
+   40,
+   1.3,
+   0
+  ]
+ ]
+}

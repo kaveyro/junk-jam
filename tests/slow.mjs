@@ -1,0 +1,7 @@
+// How do the games run on a weak computer? Slows the processor down (default 4 times), 8 players.   node tests/slow.mjs <part/parts | ids> [factor] [url]   -> web/build/slow_<part>.txt
+import { Page, end, cmd } from './web.mjs'; import { readdirSync, writeFileSync, existsSync } from 'node:fs';
+const x = process.argv[2] || '1/1', f = +(process.argv[3] || 4), base = process.argv[4] || 'http://127.0.0.1:8787', wait = ms => new Promise(r => setTimeout(r, ms));
+let ids = readdirSync('web/build/snap/modules').filter(m => existsSync(`web/build/snap/modules/${m}/module.json`)); if (x.includes('/')) { const [a, b] = x.split('/'); ids = ids.filter((_, i) => i % b == a - 1); } else ids = x.split(',');
+const h = await Page.open(base, 1280, 720); await h.until('window.READY', 60); await h.js('document.getElementById("go").click()'); await wait(800); const out = [];
+for (const id of ids) { await cmd('Emulation.setCPUThrottlingRate', { rate: 1 }, h.s); await h.js(`window.PLAY='${id}+'`); await wait(1300); await h.js("window.PLAY='go'"); await wait(+(process.env.LATER || 2200)); await cmd('Emulation.setCPUThrottlingRate', { rate: f }, h.s); await wait(700); out.push(`${String(Math.round(await h.fps())).padStart(4)} ${id}`); }
+out.sort((a, b) => parseInt(a) - parseInt(b)); writeFileSync(`web/build/slow_${x.replace('/', 'of')}.txt`, out.join('\n') + '\n'); console.log(out.slice(0, 12).join('\n')); if (h.errs().length) console.log([...new Set(h.errs())].slice(0, 8).join('\n')); await end();

@@ -1,0 +1,330 @@
+{
+ "name": [
+  "The Kitchen",
+  "Die Küche"
+ ],
+ "tag": [
+  "The shortcut leads across the stove. Red plates are hot, dark ones pay well.",
+  "Die Abkürzung führt über den Herd. Rote Platten sind heiß, dunkle zahlen gut."
+ ],
+ "look": {
+  "top": "#3aa6a0",
+  "low": "#fbeecb",
+  "sun": "#fff4dc",
+  "angle": [
+   -55,
+   32,
+   0
+  ],
+  "ground": "tiles",
+  "a": "#8fd0c4",
+  "b": "#f3ead2",
+  "wall": "#f2c46d",
+  "sky": "#9fd8ee",
+  "tile": "coaster",
+  "link": "#c0532e",
+  "under": "sugar"
+ },
+ "main": {
+  "name": [
+   "Around the counter",
+   "Außen herum"
+  ],
+  "n": 28,
+  "f": "cgctcedcoctcicctcxcgctdcectc",
+  "pts": [
+   [
+    -15,
+    6
+   ],
+   [
+    -16,
+    -1
+   ],
+   [
+    -13,
+    -8
+   ],
+   [
+    -6,
+    -5
+   ],
+   [
+    0,
+    -8.5
+   ],
+   [
+    7,
+    -7
+   ],
+   [
+    15,
+    -8
+   ],
+   [
+    16,
+    0
+   ],
+   [
+    14,
+    7
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    0,
+    4.5
+   ],
+   [
+    -7,
+    7.5
+   ]
+  ]
+ },
+ "ways": [
+  {
+   "name": [
+    "Across the stove",
+    "Über den Herd"
+   ],
+   "from": 11,
+   "to": 21,
+   "n": 3,
+   "f": "hhh",
+   "pts": [
+    [
+     7.6,
+     -3
+    ],
+    [
+     8.2,
+     0.4
+    ],
+    [
+     7.8,
+     4
+    ]
+   ]
+  },
+  {
+   "name": [
+    "Over the sugar cubes",
+    "Über die Zuckerwürfel"
+   ],
+   "from": 3,
+   "to": 23,
+   "n": 5,
+   "f": "cgetc",
+   "pts": [
+    [
+     -10.5,
+     -0.6,
+     0.9
+    ],
+    [
+     -5.5,
+     0.6,
+     1.7
+    ],
+    [
+     -2,
+     1.8,
+     0.9
+    ]
+   ]
+  }
+ ],
+ "holes": [
+  [
+   8,
+   20
+  ]
+ ],
+ "hole": [
+  "%s: popped out of the toaster",
+  "%s: schwungvoll aus dem Toaster geflogen"
+ ],
+ "mech": {
+  "k": "hob",
+  "plates": [
+   28,
+   29,
+   30
+  ],
+  "box": [
+   7.9,
+   0.4,
+   5.0,
+   13.0
+  ]
+ },
+ "props": [
+  [
+   "toaster",
+   -2.8,
+   -12.6,
+   0,
+   4,
+   1.15
+  ],
+  [
+   "window",
+   -15,
+   -20.4,
+   5,
+   0,
+   1.0
+  ],
+  [
+   "sink",
+   -14.5,
+   -14.6,
+   0,
+   0,
+   1.15
+  ],
+  [
+   "milk",
+   5.6,
+   -13.4,
+   0,
+   20,
+   1.25,
+   3
+  ],
+  [
+   "teapot",
+   12.5,
+   -14.2,
+   0,
+   -20,
+   1.2,
+   1
+  ],
+  [
+   "pan",
+   22.5,
+   -10,
+   0,
+   -40,
+   1.05
+  ],
+  [
+   "board",
+   -23.5,
+   -3,
+   0,
+   75,
+   1.1
+  ],
+  [
+   "cheese",
+   -22,
+   4.5,
+   0,
+   40,
+   1.0
+  ],
+  [
+   "mug",
+   21.5,
+   -1.5,
+   0,
+   30,
+   1.15,
+   0
+  ],
+  [
+   "lemon",
+   1.4,
+   -1.4,
+   0,
+   30,
+   1.1,
+   0
+  ],
+  [
+   "egg",
+   -7.2,
+   -1.9,
+   0,
+   0,
+   0.75,
+   1
+  ],
+  [
+   "apple",
+   12.4,
+   1.6,
+   0,
+   0,
+   0.85,
+   0
+  ],
+  [
+   "berry",
+   -10.8,
+   3.6,
+   0,
+   0,
+   0.85,
+   0
+  ],
+  [
+   "jar",
+   20.5,
+   5,
+   0,
+   0,
+   1.1,
+   2
+  ],
+  [
+   "spoon",
+   -5.5,
+   11.6,
+   0,
+   80,
+   1.1,
+   0
+  ],
+  [
+   "plate",
+   20,
+   11,
+   0,
+   0,
+   1.2,
+   3
+  ],
+  [
+   "lemon",
+   -20,
+   10.5,
+   0,
+   60,
+   1.1,
+   0
+  ],
+  [
+   "can",
+   18.4,
+   -13.5,
+   0,
+   0,
+   1.2,
+   5
+  ],
+  [
+   "soap",
+   3.2,
+   1.6,
+   0,
+   40,
+   0.7,
+   3
+  ]
+ ]
+}

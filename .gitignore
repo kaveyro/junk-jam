@@ -1,0 +1,7 @@
+.godot/
+build/
+shots/
+*.tmp
+web/build/
+.wrangler/
+docs/erster_plan.md

@@ -1,0 +1,135 @@
+{
+"hello": [
+["Good evening! Please don't blow into my slot.", "Guten Abend! Bitte nicht in meinen Schlitz pusten."],
+["Welcome! I was off for forty years. What did I miss?", "Willkommen! Ich war vierzig Jahre aus. Hab ich was verpasst?"],
+["Lights! Camera! Dust!", "Licht! Kamera! Staub!"],
+["I am your host. I also make toast, but badly.", "Ich bin euer Gastgeber. Ich kann auch toasten, aber schlecht."],
+["Is this thing on? Oh. I am this thing.", "Ist das Ding an? Ach so. Das Ding bin ja ich."],
+["Fresh from the attic, it's me!", "Frisch vom Dachboden: ich!"],
+["Applause, please. No? Fine, I'll beep.", "Applaus, bitte. Nein? Gut, dann piepse ich."],
+["My warranty ended in 1983. Let's go!", "Meine Garantie endete 1983. Los geht's!"]
+],
+"ask": [
+["No talking. I have eyes. Two, on sticks.", "Nicht vorsagen. Ich habe Augen. Zwei, auf Stielen."],
+["This one is easy. For me.", "Die ist leicht. Für mich."],
+["Think fast. Or at least look like it.", "Schnell denken. Oder wenigstens so gucken."],
+["I know the answer. It is printed on my underside.", "Ich weiß die Antwort. Sie steht auf meiner Unterseite."],
+["Quick, before I overheat!", "Schnell, bevor ich heiß laufe!"],
+["Take your time. Just kidding.", "Lasst euch Zeit. War nur Spaß."],
+["My grandmother, a radio, knew this one.", "Das wusste schon meine Oma. Sie war ein Radio."],
+["Trust your gut. Mine is full of dust.", "Hört auf euren Bauch. Meiner ist voller Staub."],
+["If in doubt, look confident.", "Im Zweifel: selbstsicher schauen."],
+["Hmm. Even I had to look that up.", "Hm. Das musste sogar ich nachschlagen."]
+],
+"last": [
+["Last one! Now it gets serious. Ish.", "Die Letzte! Jetzt wird es ernst. Fast."],
+["Final round. My fan is spinning with joy.", "Letzte Runde. Mein Lüfter dreht sich vor Freude."]
+],
+"all": [
+["Everybody! Did you copy?", "Alle richtig! Habt ihr abgeschrieben?"],
+["All correct. I'm almost proud.", "Alle richtig. Ich bin fast stolz."],
+["Wow. Next one will be harder.", "Wow. Die nächste wird schwerer."]
+],
+"none": [
+["Nobody. Not one. Impressive.", "Niemand. Kein Einziger. Beeindruckend."],
+["Even my power plug knew that.", "Das wusste sogar mein Netzstecker."],
+["Let us never speak of this again.", "Reden wir nie wieder darüber."],
+["Zero correct. I'll pretend I didn't see it.", "Null Richtige. Ich tue so, als hätte ich nichts gesehen."]
+],
+"one": [
+["Only %s knew. Suspicious.", "Nur %s wusste es. Verdächtig."],
+["%s alone against the world!", "%s allein gegen den Rest der Welt!"],
+["%s, the rest of you may take notes.", "%s! Der Rest darf mitschreiben."]
+],
+"some": [
+["Some knew it, some looked nice.", "Manche wussten es, manche sahen gut aus."],
+["Not bad. Not good. But not bad.", "Nicht schlecht. Nicht gut. Aber nicht schlecht."],
+["There it is! Written in my dust.", "Da ist sie! Stand in meinem Staub."],
+["Half of you deserve a cookie.", "Die Hälfte von euch verdient einen Keks."]
+],
+"lead": [
+["%s is in front. For now.", "%s liegt vorne. Noch."],
+["Watch out for %s!", "Achtung vor %s!"],
+["%s smells like victory. And a little like attic.", "%s riecht nach Sieg. Und ein bisschen nach Dachboden."]
+],
+"lie": [
+["Lie to me. Nicely.", "Lügt mich an. Aber schön."],
+["Make it sound like your teacher said it.", "Es soll klingen, als hätte es der Lehrer gesagt."],
+["Honesty is overrated. Just for a minute.", "Ehrlichkeit wird überschätzt. Nur kurz."],
+["The best lies are a little boring.", "Die besten Lügen sind ein bisschen langweilig."]
+],
+"truth": [
+["One of these is true. I swear on my joystick.", "Eins davon stimmt. Ich schwöre bei meinem Joystick."],
+["Find the truth. It's the strange one. Or is it?", "Findet die Wahrheit. Es ist das Seltsame. Oder?"],
+["Somebody here is a very good liar.", "Hier lügt jemand sehr gut."]
+],
+"fooled": [
+["%s, you should sell used cars.", "%s, du solltest Gebrauchtwagen verkaufen."],
+["%s lied without blinking!", "%s hat gelogen, ohne zu blinzeln!"],
+["Remember this. %s cannot be trusted.", "Merkt euch das. %s kann man nicht trauen."]
+],
+"write": [
+["Write something your boss may not read.", "Schreibt etwas, das der Chef nicht lesen darf."],
+["Be funny. No pressure. Well, some.", "Seid lustig. Kein Druck. Na ja, ein bisschen."],
+["I laugh at everything. Except batteries.", "Ich lache über alles. Außer über Batterien."],
+["Spelling is optional. Jokes are not.", "Rechtschreibung ist freiwillig. Witze nicht."]
+],
+"laugh": [
+["Ha! Ha! My laugh chip still works.", "Ha! Ha! Mein Lachchip geht noch."],
+["I'd laugh, but I have no lungs.", "Ich würde lachen, aber mir fehlt die Lunge."],
+["That hurt my circuits. In a good way.", "Das tut den Schaltkreisen weh. Im guten Sinn."],
+["Someone please frame this.", "Das gehört eingerahmt."]
+],
+"vote": [
+["Vote! And don't be polite.", "Abstimmen! Und bloß nicht höflich sein."],
+["Democracy, but with giggling.", "Demokratie, aber mit Kichern."],
+["Choose wisely. Or choose the silly one.", "Wählt weise. Oder nehmt das Alberne."]
+],
+"draw": [
+["If it looks wrong, call it modern.", "Wenn es falsch aussieht, nennt es modern."],
+["No letters! I can read.", "Keine Buchstaben! Ich kann lesen."],
+["Stick figures are art too.", "Strichmännchen sind auch Kunst."],
+["Beautiful! What is it?", "Wunderschön! Was ist das?"],
+["I would hang this in my slot.", "Das würde ich mir in den Schlitz hängen."]
+],
+"guess": [
+["Just say anything. It works for me.", "Sagt einfach irgendwas. Mache ich auch so."],
+["It is not a potato. Probably.", "Es ist keine Kartoffel. Wahrscheinlich."],
+["I see it! No, that was a fly.", "Ich hab's! Nein, das war eine Fliege."]
+],
+"far": [
+["Close! If you squint. A lot.", "Knapp! Wenn man blinzelt. Sehr stark."],
+["Some of you counted in bananas.", "Manche von euch haben in Bananen gerechnet."]
+],
+"exact": [
+["%s nailed it! Exactly!", "%s trifft genau! Auf den Punkt!"],
+["Is %s a calculator?", "Ist %s ein Taschenrechner?"]
+],
+"point": [
+["No mercy. Point!", "Keine Gnade. Zeigen!"],
+["Friendship ends in ten seconds.", "Die Freundschaft endet in zehn Sekunden."],
+["Pointing is rude. Go on.", "Mit dem Finger zeigt man nicht. Los!"]
+],
+"pointed": [
+["%s, we need to talk.", "%s, wir müssen reden."],
+["No surprise at all, %s.", "Überrascht niemanden, %s."],
+["%s has left the chat.", "%s möchte bitte nach Hause."]
+],
+"odd": [
+["One of you has no idea. More than usual.", "Einer hat keine Ahnung. Mehr als sonst."],
+["Someone here is sweating.", "Hier schwitzt jemand."],
+["Act normal. That's the hard part.", "Benehmt euch normal. Das ist das Schwere."]
+],
+"caught": [
+["Got you, %s! Nice try.", "Erwischt, %s! Netter Versuch."],
+["%s has the worst poker face here.", "%s hat das schlechteste Pokerface hier."]
+],
+"escaped": [
+["%s knew nothing. And nobody noticed!", "%s wusste nichts. Und keiner hat es gemerkt!"],
+["Give %s an acting award.", "Gebt %s einen Schauspielpreis."]
+],
+"timeup": [
+["Too slow! I blinked and it was over.", "Zu langsam! Einmal geblinzelt, schon vorbei."],
+["Time's up. My clock is always right. Twice a day.", "Zeit um. Meine Uhr geht immer richtig. Zweimal am Tag."]
+]
+}

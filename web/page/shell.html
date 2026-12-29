@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Junk Jam</title><meta name="description" content="The attic is alive. A party game for 2 to 8 players, right in the browser: one screen, online, or with phones as controllers.">
+<meta property="og:title" content="Junk Jam"><meta property="og:description" content="The attic is alive. A party game for 2 to 8 players, right in the browser."><meta property="og:image" content="https://junk-jam.zekit.workers.dev/title.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2b1d18"><link rel="icon" href="icon.svg">
+<script>/* a phone is a controller, not a screen */ if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && Math.min(screen.width, screen.height) < 600 && !location.search.includes('screen')) location.replace('/p' + location.hash);</script>
+$GODOT_HEAD_INCLUDE
+<style>
+@font-face{font-family:N;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#2b1d18;color:#f8ebcf;font:800 20px/1.35 N,system-ui,sans-serif}
+#canvas{display:block;position:fixed;inset:0;width:100%!important;height:100%!important;outline:none;touch-action:none}
+#start{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;transition:opacity .5s;background:radial-gradient(circle at 50% 38%,#7a4a2c,#2b1d18 70%);padding:20px}
+#start.off{opacity:0;pointer-events:none}h1{margin:0;font-weight:1000;font-size:clamp(70px,17vw,190px);line-height:.78;letter-spacing:-.02em;color:#f8ebcf;-webkit-text-stroke:clamp(10px,2vw,24px) #1d1310;paint-order:stroke fill}h1 b{color:#f2b134;font-weight:1000}
+#bar{width:min(420px,70vw);height:22px;border-radius:11px;background:#1d1310;overflow:hidden;padding:4px}#bar i{display:block;height:100%;width:0;border-radius:8px;background:#ef6a2f;transition:width .25s}
+#say{min-height:2.8em;max-width:34em;opacity:.85;text-wrap:balance}button{font:inherit;font-weight:1000;font-size:34px;color:#2b1d18;background:#f2b134;border:0;border-radius:18px;padding:.5em 1.6em;box-shadow:0 8px 0 #a8730f;cursor:pointer}button:active{transform:translateY(5px);box-shadow:0 3px 0 #a8730f}button:focus-visible{outline:5px solid #35c8d8;outline-offset:4px}.small{font-size:19px;font-weight:800;background:none;color:#f8ebcf;box-shadow:none;text-decoration:underline;opacity:.8}[hidden]{display:none!important}
+</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas>
+<main id="start"><h1>JUNK<br><b>JAM!</b></h1><div id="bar" role="progressbar" aria-label="Loading"><i></i></div><button id="go" hidden></button><div id="say" role="status"></div><button id="ps5" class="small" hidden></button></main>
+<script src="$GODOT_URL"></script><script>const GODOT_CONFIG = $GODOT_CONFIG;</script><script src="ps5.js"></script><script src="start.js"></script>
+</body></html>

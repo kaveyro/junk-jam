@@ -1,0 +1,5 @@
+// The published page on this computer, in Cloudflare's own simulator:  node web/serve.mjs [port]      http://127.0.0.1:8787
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { join } from 'node:path'; import { mkdirSync, writeFileSync } from 'node:fs';
+const root = execSync('npm root -g').toString().trim(), { Miniflare, convertV4MiniflareOptions } = createRequire(join(root, 'cf', 'package.json'))('miniflare'), port = +process.argv[2] || 8787; mkdirSync('web/build/site', { recursive: true });
+const mf = new Miniflare(convertV4MiniflareOptions({ port, host: '127.0.0.1', modules: true, scriptPath: 'web/worker/index.js', compatibilityDate: '2026-10-01', name: 'junk-jam', logRequests: false, telemetry: { enabled: false }, durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, assets: { directory: 'web/build/site', binding: 'ASSETS', routerConfig: { has_user_worker: true }, assetConfig: {} } }));
+writeFileSync('web/build/serve.pid', String(process.pid)); console.log('ready', String(await mf.ready)); process.on('SIGTERM', () => mf.dispose().then(() => process.exit()));

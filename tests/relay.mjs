@@ -1,0 +1,21 @@
+// Checks the room service:  node tests/relay.mjs ws://127.0.0.1:8787
+const base = process.argv[2] || 'ws://127.0.0.1:8787', bin = s => new TextEncoder().encode(s), txt = b => new TextDecoder().decode(b), wait = ms => new Promise(r => setTimeout(r, base.startsWith('wss') ? ms * 3 : ms));
+let bad = 0; const ok = (c, t) => { console.log(c ? 'ok  ' : 'FAIL', t); if (!c) bad++; };
+const open = (code, k, q = '') => new Promise(r => { const w = new WebSocket(`${base}/r/${code}?k=${k}${q}`); w.binaryType = 'arraybuffer'; w.got = []; w.why = 0; w.onmessage = e => { w.got.push(new Uint8Array(e.data)); w.on?.(); }; w.onclose = e => { w.why = e.code; }; w.onopen = () => r(w); w.onerror = () => r(w); });
+const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('');
+let g = await open(code, 'guest0001'); await wait(200); ok(g.why === 4004, 'no room: ' + g.why);
+const h = await open(code, 'hosttoken1', '&h=1'); let x = await open(code, 'hosttoken2', '&h=1'); await wait(200); ok(x.why === 4009, 'taken: ' + x.why);
+g = await open(code, 'guest0001'); const p = await open(code, 'phone0001', '&p=1'); await wait(150);
+ok(h.got.length === 2 && h.got[0][0] === 2 && h.got[0][1] === 0 && h.got[1][0] === 3 && h.got[1][1] === 1, 'host hears who came');
+h.got = []; h.send(new Uint8Array([0, ...bin('all')])); h.send(new Uint8Array([3, ...bin('{"t":1}')])); g.send(bin('hi')); p.send('{"m":[1,0]}'); await wait(150);
+ok(g.got.length === 1 && txt(g.got[0]) === 'all', 'broadcast only to computers'); ok(p.got.length === 1 && txt(p.got[0]) === '{"t":1}', 'one target');
+ok(h.got.length === 2 && h.got[0][0] === 2 && h.got[0][1] === 3 && txt(h.got[0].slice(2)) === 'hi' && h.got[1][0] === 3, 'host gets both');
+const g2 = await open(code, 'guest0001'); await wait(150); ok(g.why === 4001, 'old line closed: ' + g.why); ok(h.got.at(-1)[0] === 2 && h.got.at(-1)[1] === 0 && !h.got.some(b => b[1] === 2), 'same id again, no "left"');
+p.close(); await wait(150); ok(h.got.at(-1)[0] === 3 && h.got.at(-1)[1] === 2, 'phone left');
+h.close(); await wait(200); x = await open(code, 'hosttoken2', '&h=1'); await wait(150); ok(x.why === 4009, 'room kept for the host');
+const h2 = await open(code, 'hosttoken1', '&h=1'); await wait(150); ok(h2.got.length === 1 && h2.got[0][0] === 2, 'host is back, hears who is there');
+let n = 0, t = 0; g2.on = () => { g2.send(g2.got.at(-1)); }; const lat = []; h2.on = () => lat.push(performance.now() - t); for (let i = 0; i < 40; i++) { t = performance.now(); h2.send(new Uint8Array([2, 9, 9])); await wait(15); } g2.on = h2.on = null; lat.sort((a, b) => a - b); ok(lat.length === 40, `round trip ${lat[20]?.toFixed(1)} ms, worst ${lat.at(-1)?.toFixed(1)}`);
+g2.send(new Uint8Array(270000)); await wait(200); ok(g2.why === 4029, 'too big: ' + g2.why);
+const g3 = await open(code, 'guest0003'); for (let i = 0; i < 400; i++) g3.send('x'); await wait(300); ok(g3.why === 4029, 'too many: ' + g3.why);
+const http = await fetch(base.replace('ws', 'http') + '/r/ABCD'); ok(http.status === 426, 'plain request refused'); h2.close();
+console.log(bad ? bad + ' FAILED' : 'RELAY OK'); process.exit(bad ? 1 : 0);
