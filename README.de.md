@@ -60,6 +60,6 @@ Ein Computer ist der Host und rechnet das Spiel. Der Raumserver bei Cloudflare r
 
 ## Lizenz
 
-Komplett frei: [CC0 1.0](LICENSE). Code, Figuren, Klänge, Musik und Texte darf jeder benutzen, ändern, weitergeben oder verkaufen, ohne zu fragen und ohne jemanden zu nennen.
+[MIT](LICENSE). Code, Figuren, Klänge, Musik und Texte darf jeder benutzen, ändern, weitergeben oder verkaufen. Einzige Bedingung: Der Urheberhinweis und der Lizenztext bleiben dabei.
 
 Zwei Dinge stammen von anderen und behalten ihre eigene Lizenz: die Schrift Nunito (`assets/nunito.woff2`, SIL Open Font License) und die aus Godot mitgeschnittenen Shader (`web/page/shader.json`, MIT). Fertig gebaute Versionen enthalten außerdem die Godot Engine. Die Texte stehen in [web/page/licenses.txt](web/page/licenses.txt).

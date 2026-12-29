@@ -44,6 +44,6 @@ The scripts are written for Git Bash on Windows and expect Godot under `C:/Godot
 
 ## License
 
-Completely free: [CC0 1.0](LICENSE). Use, change, share or sell the code, figures, sounds, music and texts, without asking and without naming anyone.
+[MIT](LICENSE). Use, change, share or sell the code, figures, sounds, music and texts. The only condition: keep the copyright notice and the license text with it.
 
 Two things are by others and keep their own licenses: the typeface Nunito (`assets/nunito.woff2`, SIL Open Font License) and the shaders captured from Godot (`web/page/shader.json`, MIT). Built versions also contain the Godot Engine. The texts are in [web/page/licenses.txt](web/page/licenses.txt).
