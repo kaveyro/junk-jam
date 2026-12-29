@@ -100,7 +100,7 @@ Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder 
 | Spiel | Englisch | Worum es geht | Spieler | Hinweis | Ordner |
 |---|---|---|---|---|---|
 | **Krempelkatapult** | Fling Thing | Alle zielen, alle feuern gleichzeitig. Schieß die Burg der anderen vom Tisch: Zwerge 3 Punkte, Krempel 1. | 2–8 |  | `catapult` |
-| **Kurzschluss** | Short Circuit | Rot stellt den Wecker scharf, Blau zieht den Stecker. Ein Leben pro Runde, Seitenwechsel, drei Runden gewinnen. | 2–8 | Eigener Bildschirm | `circuit` |
+| **Kurzschluss** | Short Circuit | Rot stellt den Wecker bei A oder B scharf, Blau zieht den Stecker. Ein Leben pro Runde, Murmeln kaufen besseres Spielzeug, vier Runden gewinnen. | 2–8 | Eigener Bildschirm | `circuit` |
 | **Schieb den Karren** | Push the Cart | Ein Kuchen, ein Karren, zwei Teams. Wer am Karren steht, schiebt ihn zur anderen Seite. Mehr schieben schneller. | 2–8 | Eigener Bildschirm | `escort` |
 | **Waffenleiter** | Gun Ladder | Jeder gegen jeden. Wer jemanden zerlegt, bekommt die nächste alberne Waffe. Der Pümpel macht den Schluss. | 2–8 | Eigener Bildschirm | `ladder` |
 | **Tortenschlacht** | Layer Cake War | Alle zielen gleichzeitig, dann fliegt alles auf einmal. Spreng den anderen den Boden unter den Füßen weg. Wer zuletzt nicht im Kakao liegt, gewinnt. | 2–8 |  | `mudfight` |

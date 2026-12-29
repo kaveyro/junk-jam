@@ -44,6 +44,7 @@ Drei Arten zu spielen: **Brettspiel** (vier Bretter), **Mixtape** (Spiele hinter
 | Kaputte Nachrichten von Gast und Handy | `bash tests/fuzz.sh` |
 | Controller und Maus in einer Hand | `node tests/both.mjs`, `node tests/unplug.mjs` |
 | Lobby, Gamepads, Maus | `node tests/lobby.mjs`, `node tests/pad.mjs`, `node tests/aim.mjs` |
+| Shooter: Laden und Klänge, Karten, Rundenstatistik | `node tests/shop.mjs`, `godot --headless --path . -s tests/maps.gd`, `bash tests/rounds.sh` |
 | Shader neu mitschneiden | `bash web/shaders.sh 1/3`, `2/3`, `3/3`, dann `join` und neu bauen |
 | Vorschaubilder | `bash tools/thumbs.sh soccer` |
 | Spieleliste erneuern | `python tools/games.py` |

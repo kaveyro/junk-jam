@@ -255,8 +255,10 @@ func _figures(dt: float) -> void:
 			var sp := Vector2(a[7].x, a[7].z).length(); var st: float = _steps.get(i, 0.0)
 			if not fl & SCtl.AIR: st += sp * dt
 			if st > 2.1:
-				st = 0; if sp > 3.4: if i == who: snd("step", 1.0, -14)
-			else: ear("step", .85, a[0], 1 if s.foe(who, i) else -8)
+				st = 0
+				if sp > 3.4:               # somebody runs: one step, not one per picture
+					if i == who: snd("step", 1.0, -14)
+					else: ear("step", .85, a[0], 1 if s.foe(who, i) else -8)
 			_steps[i] = st
 		if f.tag: f.tag.visible = f.visible and on and not s.foe(who, i); f.tag.pixel_size = clampf(cam.position.distance_to(f.position) * .0009, .0025, .03)
 	if s.S.has("cart") and cart: var p := cart.position; cart.position = p.lerp(s.S.cart, 1 - exp(-12 * dt)) if p.distance_to(s.S.cart) < 3 else s.S.cart; var d: Vector3 = s.S.get("cd", Vector3.FORWARD); cart.rotation.y = lerp_angle(cart.rotation.y, atan2(d.x, d.z), 1 - exp(-6 * dt))

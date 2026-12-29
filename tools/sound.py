@@ -104,11 +104,11 @@ class Song:
             if l >= 4 or i % 16 in (0, 8): rel = (s.pitch(d) + up - root) % 12; s.clash += [(start + i // 16, i % 16, c, rel, l)] if rel not in [v % 12 for v in iv] and any((rel - v) % 12 in (1, 11) for v in [x % 12 for x in iv[:3]]) else []
             s.put(inst(hz(s.pitch(d) + up + oct), l * s.b * .93), pos, vol, pan, wet)
             if third: s.put(third(hz(s.pitch(d - 2) + oct), l * s.b * .93), pos, vol * .6, -pan - .3, wet)
-    def done(s, name, loud=-15.0):
+    def done(s, name, loud=-15.0, low=32):          # low: everything below that many Hz is taken away
         ir = noise(1.1, 200, 6500) * np.exp(-5.5 * T(1.1)); n = len(s.wet) + len(ir); out = s.mix.copy()
         for c in (0, 1): y = np.fft.irfft(np.fft.rfft(s.wet[:, c], n) * np.fft.rfft(np.roll(ir, c * 331), n), n)[:len(s.wet)]; out[:, c] += y * .05
         out[:s.tail] += out[s.n:]; out = out[:s.n]                         # the tail rings on over the start: loops without a seam
-        for c in (0, 1): out[:, c] = band(out[:, c], 32)
+        for c in (0, 1): out[:, c] = band(band(out[:, c], low), low)
         rms = np.sqrt((out ** 2).mean()); out = np.tanh(out * 10 ** (loud / 20) / rms * 1.05) * .92
         raw = (out * 32767).astype('<i2').tobytes(); p = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(R), '-ac', '2', '-i', '-', '-c:a', 'libvorbis', '-q:a', '0', f'sound/m_{name}.ogg'], input=raw); print(f'm_{name} {s.n / R:.1f} s, peak {abs(out).max():.2f}, {os.path.getsize(f"sound/m_{name}.ogg") // 1024} KB', 'rubs:', [(b, i, c, l) for b, i, c, r, l in s.clash])
 def rg(a, b): return range(a, b)
@@ -150,7 +150,7 @@ def m_tense():      # burglar in socks, runs now, 138
     s = Song(138, 24, 43, 'phr'); P = ['1!', '1!', '2', '1!', '4m', '4m', '2', '1!']; B = rg(0, 24)
     s.drums({'k': 'x.....x...x.....', 's': '........x.......|........x.....oo', 'x': 'x.xxx.xxx.xxx.xx', 'w': 'x..x..x.x..x..x.'}, B); s.drums({'c': '........x.......', 'T': 'x..x..x.........'}, rg(8, 24)); s.bass(P, 'r..r..r.r..r.l..|r..r..r.8.7.5.l.', B, i_upright, 1.0)
     s.comp(P, '......x.......x.', B, i_pizz, .34, .35); s.arp(P, '1.2.3.2.1.2.3.2.|3.2.1.2.3.2.4.2.', rg(4, 24), i_marimba, .34, -.35, 12)
-    s.tune(['a---b---c-b-a---', '..a.b.c.d-c-b---', 'b---c---d-c-b---', 'a-------........', 'd---e---f-e-d---', '..d.e.f.g-f-d---', 'f-e-d-c-b-c-b---', 'a-------........'], 8, i_whistle, .55, 0, 12); s.tune(['a.a.b.a.c.a.b.a.', 'd.a.c.a.b.a.7.a.', 'b.b.c.b.d.b.c.b.', 'a.a.b.a.5-......', 'd.d.e.d.f.d.e.d.', 'g.d.f.d.e.d.c.d.', 'f.e.d.c.b.c.d.b.', 'a-..a-..a-......'], 16, i_clav, .55, .1, 24, i_pizz); s.done('tense')
+    s.tune(['a---b---c-b-a---', '..a.b.c.d-c-b---', 'b---c---d-c-b---', 'a-------........', 'd---e---f-e-d---', '..d.e.f.g-f-d---', 'f-e-d-c-b-c-b---', 'a-------........'], 8, i_whistle, .55, 0, 12); s.tune(['a.a.b.a.c.a.b.a.', 'd.a.c.a.b.a.7.a.', 'b.b.c.b.d.b.c.b.', 'a.a.b.a.5-......', 'd.d.e.d.f.d.e.d.', 'g.d.f.d.e.d.c.d.', 'f.e.d.c.b.c.d.b.', 'a-..a-..a-......'], 16, i_clav, .55, .1, 24, i_pizz); s.done('tense', -18, 75)      # little deep bass, so that steps can be heard
 def m_think():      # quiz with slippers on, 104
     s = Song(104, 16, 48, 'maj', .3); P = ['1', '6', '2', '5', '3', '6', '2', '5!']; B = rg(0, 16); s.drums({'k': 'x.......x.......', 'x': '..x...x...x...x.', 'w': '....x.......x...|....x.......x.x.'}, B); s.drums({'h': 'x.x.x.x.x.x.x.x.'}, rg(8, 16))
     s.bass(P, 'r---5---8---5-l-|r---5---3---l---', B, i_upright, .95); s.comp(P, '....x-......x-..', B, i_keys, .34, .3); s.arp(P, '1.3.4.3.2.4.3.2.', rg(0, 16), i_marimba, .3, -.3, 12)

@@ -5,9 +5,10 @@ const V := 1
 const STEP := .52                # what a figure walks up without jumping
 const WALL := 4.0
 const VOID := 99.0
+const RING := 2.05               # how wide a bomb site is
 const SMALL := 10
-const BIG := 48
-const THEMES := ["attic", "kitchen", "cellar", "shed"]
+const BIG := 64
+const THEMES := ["attic", "kitchen", "cellar", "shed", "yard"]
 const TILES := {                 # height, underside (door, window), name, round
 	".": [0.0, VOID, ["Floor", "Boden"], false], ",": [0.0, VOID, ["Rug", "Teppich"], false],
 	"1": [.5, VOID, ["Step ½", "Stufe ½"], false], "2": [1.0, VOID, ["Step 1", "Stufe 1"], false], "3": [1.5, VOID, ["Step 1½", "Stufe 1½"], false], "4": [2.0, VOID, ["Step 2", "Stufe 2"], false],
@@ -38,6 +39,7 @@ var sites: Array[Vector3] = []
 var heals: Array[Vector3] = []
 var path := PackedVector3Array()
 var path_len := 0.0
+var zones: Array = []                # [english, german, Rect2i] names of places, small ones first
 var nav: AStar2D
 var rn := Vector3.UP                 # normal of the last ray hit
 var rc := -1                         # and its cell, -1 = nothing
@@ -79,6 +81,16 @@ static func clean(x: Variant) -> Dictionary:         # whatever arrives becomes 
 		if a < 0 or b < 0: return {}
 		pa.append([a, b])
 	var out := {"v": V, "name": _text(x.get("name"), 24), "by": _text(x.get("by"), 16), "theme": x.theme if x.get("theme") is String and x.theme in THEMES else "attic", "w": wd, "h": hd, "rows": rows, "obj": obj, "path": pa}
+	for k: String in ["zones", "signs"]:                  # only drawn maps have them: names of places, letters on the walls
+		if not x.get(k) is Array or x[k].is_empty(): continue
+		var l := []; var n := 2 if k == "zones" else 1
+		if x[k].size() > 40: return {}
+		for e in x[k]:
+			if not e is Array or e.size() != n + 4 - (1 if n == 1 else 0) or not e.slice(0, n).all(func(t: Variant) -> bool: return t is String): return {}
+			var q: Array = e.slice(n).map(func(v: Variant) -> int: return _int(v, 0, BIG))
+			if q.min() < 0 or q[0] >= wd or q[1] >= hd or n == 1 and q[2] > 7: return {}
+			l.append(e.slice(0, n).map(func(t: String) -> String: return _text(t, 18 if n == 2 else 4)) + q)
+		out[k] = l
 	if x.get("for") is Array: out["for"] = x["for"].filter(func(m: Variant) -> bool: return m is String and MODES.has(m)).slice(0, 4)
 	return out
 
@@ -145,6 +157,8 @@ func _load(m: Dictionary) -> void:
 		elif o[0] == "x": at.y = _stand(o[1], o[2]); sites.append(at)
 		elif o[0] == "h": at.y = _stand(o[1], o[2]); heals.append(at)
 		else: at.y = _stand(o[1], o[2]); spawns[o[0]].append([at, f])
+	for z in m.get("zones", []): zones.append([z[0], z[1], Rect2i(z[2], z[3], z[4], z[5])])
+	zones.sort_custom(func(p: Array, q: Array) -> bool: return p[2].get_area() < q[2].get_area())
 	for p in m.path: path.append(Vector3(ox + p[0] + .5, _stand(p[0], p[1]), oz + p[1] + .5))
 	for i in range(1, path.size()): path_len += path[i].distance_to(path[i - 1])
 
@@ -152,6 +166,9 @@ func _stand(x: int, y: int) -> float: return top[y * w + x]
 func cell(p: Vector3) -> int:
 	var x := floori(p.x - ox); var y := floori(p.z - oz)
 	return y * w + x if x >= 0 and y >= 0 and x < w and y < h else -1
+func place(p: Vector3) -> Array:                        # [english, german] or []
+	for z in zones: if z[2].has_point(Vector2i(floori(p.x - ox), floori(p.z - oz))): return z.slice(0, 2)
+	return []
 func mid(i: int) -> Vector3: return Vector3(ox + i % w + .5, top[i], oz + i / w + .5)
 func on_path(s: float) -> Vector3:                      # point after s metres along the path
 	for i in range(1, path.size()):

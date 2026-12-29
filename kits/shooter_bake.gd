@@ -103,6 +103,7 @@ void fragment() {
  else if (k == 10) { em = c * 1.2; }
  else if (k == 11) { float s = step(.5, fract(p.y * 2.0 + .1)); c = mix(c, vec3(.86, .8, .66), s * .75); ro = .6; }
  else if (k == 12) { c *= .82 + .16 * ns(u * 2.3) + .1 * ns(u * 13.0); vec2 q = u / 4.0; vec2 f = min(fract(q), 1.0 - fract(q)); c *= mix(.6, 1.0, smoothstep(.0, .008, min(f.x, f.y))); ro = .8; }
+else if (k == 13) { float a = ns(u * 7.0); float b = ns(u * 17.0 + 5.0); float l = smoothstep(.32, .62, a * .6 + b * .4); c *= .62 + .5 * l + .16 * ns(u * 1.3); c = mix(c, c * vec3(1.18, 1.12, .7), smoothstep(.62, .85, b)); ro = .9; }
  float ao = 1.0;
  if (is_map > .5) {
   if (n.y > .6) { float s = 0.0; for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(.55, .0) : i == 1 ? vec2(-.55, .0) : i == 2 ? vec2(.0, .55) : vec2(.0, -.55); s += clamp((hm(p.xz + o) - p.y) * .7, 0.0, 1.0); } ao = 1.0 - s * .17; }

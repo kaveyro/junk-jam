@@ -68,20 +68,24 @@ func _paint() -> void:
 		var p := pic.cam.unproject_position(pp).clamp(Vector2(60, 150), z - Vector2(60, 160)); draw_circle(p, 21, UI.DARK); draw_circle(p, 17, w[2]); txt(p + Vector2(0, 9), w[1], 24, UI.DARK, 1, 1000, 0); txt(p + Vector2(0, 42), "%d m" % pic.cam.position.distance_to(w[0]), 17, UI.CREAM, 1, 900, 6)
 	# health and ammo
 	if pic.alive:
-		var k: Dictionary = s.K.kits[a[5]]; var mx := maxf(k.get("hp", 100), a[4]); var hp := clampf(a[4] / mx, 0, 1); box(Rect2(36, z.y - 92, 330, 54), UI.DARK, 14); if hp > .02: box(Rect2(42, z.y - 86, 318 * hp, 42), Color("#5fc24a") if hp > .5 else UI.GOLD if hp > .25 else Color("#ee4b3a"), 10)
+		var k: Dictionary = s.kit_at(a[5]); var mx := maxf(k.get("hp", 100), a[4]); var hp := clampf(a[4] / mx, 0, 1); box(Rect2(36, z.y - 92, 330, 54), UI.DARK, 14); if hp > .02: box(Rect2(42, z.y - 86, 318 * hp, 42), Color("#5fc24a") if hp > .5 else UI.GOLD if hp > .25 else Color("#ee4b3a"), 10)
 		txt(Vector2(58, z.y - 53), str(a[4]), 34, UI.CREAM, 0, 1000)
+		var arm: float = s.S.get("arm", {}).get(pic.who, 0.0)
+		if arm > 0: box(Rect2(36, z.y - 118, 330, 20), UI.DARK, 9); box(Rect2(41, z.y - 113, maxf(14, 320 * minf(1, arm / 50)), 10), Color("#7fc8e8"), 5)
 		if ct:
 			txt(Vector2(z.x - 40, z.y - 98), L.p(g.name), 25, Color(g.col).lightened(.35), 2)
 			if g.mag > 0: txt(Vector2(z.x - 40, z.y - 42), "%d / %d" % [ct.ammo[ct.slot], g.mag] if ct.load_t <= 0 else L.t("reloading", "lädt nach"), 50 if ct.load_t <= 0 else 32, UI.CREAM if ct.ammo[ct.slot] > g.mag * .25 else Color("#ff7a5a"), 2, 1000, 10)
-			if k.get("ab", ""):
-				var ready_ := ct.ab_cd <= 0 and ct.ab_left != 0; var r := Rect2(z.x / 2 - 130, z.y - 70, 260, 42); box(r, UI.DARK, 12); if ct.ab_left != 0: box(Rect2(r.position, Vector2(260 * clampf(1 - ct.ab_cd / k.get("abcd", .5), .1, 1), 42)), UI.TEAL if ready_ else Color("#3f4f55"), 12)
-				txt(r.position + Vector2(130, 30), "Q  " + L.p(SGuns.AB[k.ab]) + ("" if ct.ab_left < 0 else "  ×%d" % ct.ab_left), 23, UI.CREAM if ct.ab_left != 0 else Color(UI.CREAM, .4), 1, 900, 0)
+			for i in ct.bag.size():              # what can be thrown or used, the one in the hand is bright
+				var left_: int = ct.bag[i][1]; var on: bool = i == ct.sel; var w := 260.0 if ct.bag.size() == 1 else 206.0; var r := Rect2(z.x / 2 - ct.bag.size() * (w + 10) / 2 + i * (w + 10) + 5, z.y - 70, w, 42); box(r, UI.DARK, 12)
+				if left_ != 0: box(Rect2(r.position, Vector2(w * clampf(1 - ct.ab_cd / k.get("abcd", .5), .1, 1), 42)), (UI.TEAL if ct.ab_cd <= 0 else Color("#3f4f55")) if on else Color("#4a4f55"), 12)
+				txt(r.position + Vector2(w / 2, 30), ("Q  " if on else "") + L.p(SGuns.AB[ct.bag[i][0]]) + ("" if left_ < 0 else "  ×%d" % left_), 23 if ct.bag.size() == 1 else 20, UI.CREAM if left_ != 0 else Color(UI.CREAM, .35), 1, 900, 0)
+			if ct.bag.size() > 1: txt(Vector2(z.x / 2, z.y - 84), L.t("G: the next one", "G: das nächste"), 17, Color(UI.CREAM, .8), 1, 800, 5)
 	if pic.who != me and pic.alive: txt(Vector2(c.x, z.y - 120), L.t("Watching ", "Du siehst ") + Game.me.nm(pic.who), 28, col(pic.who).lightened(.2), 1)
 	elif not pic.alive and s.S.get("sec", {}).has(me): txt(Vector2(c.x, c.y + 150), L.t("Back in %d", "Zurück in %d") % s.S.sec[me], 40, UI.CREAM, 1, 1000, 10)
 	s.hud_draw(self)
 	# text in the middle and on top
 	var y := 160.0
-	var tx := s.scores(); if tx: txt(Vector2(c.x, 122), tx, 44, UI.CREAM, 1, 1000, 10); y = 166
+	var tx := s.scores(); if tx: txt(Vector2(c.x, 122), tx, 44, UI.CREAM, 1, 1000, 10); y = 166 + s.lower
 	for l: Array in s.hud_text(): txt(Vector2(c.x, y), L.p(l[0]), 28, l[1], 1); y += 36
 	if big[1] > 0: txt(Vector2(c.x, c.y + 120), big[0], 32, Color(UI.GOLD, minf(1, big[1] * 3)), 1)
 	var no := s.hud_note(pic.who if pic.alive else me)
@@ -92,7 +96,7 @@ func _paint() -> void:
 		box(Rect2(x, y, w1 + w2 + w3 + 52, 34), Color(UI.DARK, .78 * al), 9); txt(Vector2(x + 12, y + 25), nb, 22, Color(col(f[0]).lightened(.15), al), 0, 900, 0); txt(Vector2(x + 24 + w1, y + 23), gn, 17, Color(UI.GOLD if f[3] else UI.CREAM, al * .85), 0, 900, 0); txt(Vector2(x + 38 + w1 + w2, y + 25), Game.me.nm(f[1]), 22, Color(col(f[1]).lightened(.15), al), 0, 900, 0); y += 40
 	_small(me)
 	if s._tab or Game.testing and "tab" in OS.get_cmdline_user_args(): _table(z)
-	if not Game.testing and s.want_mouse() and not s.caught(): var r := Rect2(c.x - 230, c.y - 46, 460, 92); box(r, UI.ORANGE, 20); txt(c + Vector2(0, 2), L.t("Click to aim", "Zum Zielen klicken"), 38, UI.CREAM, 1, 1000); txt(c + Vector2(0, 32), L.t("Esc: menu", "Esc: Menü"), 19, UI.CREAM, 1)
+	if not Game.testing and s.want_mouse() and not s.caught(): var q := s.click_at(c, z); box(Rect2(q.x - 230, q.y - 46, 460, 92), UI.ORANGE, 20); txt(q + Vector2(0, 2), L.t("Click to aim", "Zum Zielen klicken"), 38, UI.CREAM, 1, 1000); txt(q + Vector2(0, 32), L.t("Esc: menu", "Esc: Menü"), 19, UI.CREAM, 1)
 	if pic.white > 0: draw_rect(Rect2(Vector2.ZERO, z), Color(1, .97, .9, minf(.95, pic.white * .8)))
 
 func _cross(c: Vector2, ct: SCtl, g: Dictionary) -> void:
@@ -111,6 +115,7 @@ func _small(me: int) -> void:
 	var k := minf(250.0 / s.m.w, 210.0 / s.m.h); var sz := Vector2(s.m.w, s.m.h) * k; var o := Vector2(36, 100); box(Rect2(o - Vector2(6, 6), sz + Vector2(12, 12)), Color(UI.DARK, .7), 12); draw_texture_rect(small, Rect2(o, sz), false, Color(1, 1, 1, .92))
 	var at := func(p: Vector3) -> Vector2: return o + Vector2(p.x - s.m.ox, p.z - s.m.oz) * k
 	_over(o, sz, k)
+	var pn := s.m.place(pic.cam.position) if s.m.zones else []; if pn: txt(Vector2(o.x + sz.x / 2, o.y + sz.y + 36), L.p(pn), 24, UI.CREAM, 1)
 	for w: Array in s.hud_marks(): var p: Vector2 = at.call(w[0]); draw_circle(p, 9, UI.DARK); draw_circle(p, 7, w[2]); txt(p + Vector2(0, 5), w[1], 13, UI.DARK, 1, 1000, 0)
 	for i: int in s.ids:
 		var a: Array = pic.shown(i); if a.is_empty() or not a[2] & Shooter.ON: continue

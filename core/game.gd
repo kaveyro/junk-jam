@@ -3,7 +3,7 @@ class_name Game extends Node
 # The host decides everything. "flow" says where we are and is the same on every computer.
 static var me: Game
 static var testing := false
-const VERSION := "0.2.0"
+const VERSION := "0.3.0"
 const MAX := 8
 const CREAM := Color("#f8ebcf")
 const COLORS := [Color("#ee4b3a"), Color("#2f7fe0"), Color("#f7c325"), Color("#3fae55"), Color("#9a5be0"), Color("#ff8a2a"), Color("#ff7fb6"), Color("#35c8d8")]

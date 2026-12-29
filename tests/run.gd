@@ -28,7 +28,7 @@ func contract() -> void:
 		for n: int in Array((a.get("n", "2,3,5,8") as String).split(",")).map(func(x: String) -> int: return int(x)):
 			if n < m.seats[0] or n > m.seats[1]: continue
 			for rep in (maxi(1, ceili(cr.size() / 4.0)) if not a.has("quick") else 1):
-				fill(n); seed(n * 100 + rep); var c: String = cr[j % cr.size()]; j += 1; var t0 := Time.get_ticks_msec()
+				fill(n); seed(n * 100 + rep + int(a.get("seed", "0"))); var c: String = cr[j % cr.size()]; j += 1; var t0 := Time.get_ticks_msec()
 				g.start_single(id, c if c else "none"); var k := 0; var biggest := 0
 				while g.mod and g.flow.phase in ["intro", "play"] and k < 60 * (m.secs + 60):
 					g.step(1.0 / 60); k += 1

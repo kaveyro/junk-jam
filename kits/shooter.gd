@@ -14,17 +14,19 @@ var again := 4.0                 # seconds until a new life, INF = none in this 
 var heal_at: Array = []
 var spawn_key := {}              # seat -> a, b or f
 var _ev: Array = []
+var lower := 0.0                 # moves the lines under the score down, if a game draws something there
 var _step := 0
 
 # ================================================================ rules every shooter shares (host)
 func base(md: String, kits: Array) -> void:
-	mode = md; K = {"map": choose_map(md), "kits": kits}; m = SMap.make(K.map); m.build_nav()
+	mode = md; K = {"map": choose_map(md, ids.size()), "kits": kits}; m = SMap.make(K.map); m.build_nav()
 	S = {"p": {}, "sm": [], "hl": 0}; heal_at.resize(m.heals.size()); heal_at.fill(0.0)
 	for id in ids:
-		pl[id] = {"p": Vector3.ZERO, "v": Vector3.ZERO, "y": 0.0, "q": 0.0, "fl": 0, "slot": 0, "hp": 100.0, "max": 100.0, "on": false, "life": 0, "kit": 0, "sn": -1, "an": -1, "tok": 0.0, "bud": 1.0, "hist": [], "k": 0, "d": 0, "dmg": 0.0, "back": 0.0, "safe": 0.0, "lid": 0.0, "used": 0, "shot": -9.0, "ab_t": -99.0, "loot": false, "by": {}}
+		pl[id] = {"p": Vector3.ZERO, "v": Vector3.ZERO, "y": 0.0, "q": 0.0, "fl": 0, "slot": 0, "hp": 100.0, "max": 100.0, "on": false, "life": 0, "kit": 0, "sn": -1, "an": -1, "tok": 0.0, "bud": 1.0, "hist": [], "k": 0, "d": 0, "dmg": 0.0, "back": 0.0, "safe": 0.0, "lid": 0.0, "used": 0, "shot": -9.0, "ab_t": -99.0, "loot": false, "by": {}, "bag": [], "sel": 0, "wish": 0, "arm": 0.0}
 		spawn_key[id] = ("ab"[team[id]] if team else "f")
 
-static func choose_map(md: String) -> Dictionary:           # the host's own maps that are switched on join the built-in ones
+static var _played := []                                    # names of the maps of this evening, so that they take turns
+static func choose_map(md: String, n := 0) -> Dictionary:           # the host's own maps that are switched on join the built-in ones
 	var forced: Variant = Game.me.opt.get("map", null) if Game.me else null
 	if forced is Dictionary and forced and md in SMap.make(forced).modes(): return forced
 	var a := []
@@ -33,17 +35,24 @@ static func choose_map(md: String) -> Dictionary:           # the host's own map
 		var f := mine_on(); var own := SMap.list(SMap.DIR)
 		for k in own: if k in f and md in SMap.make(own[k]).modes(): a.append(own[k])
 	for x in OS.get_cmdline_user_args(): if x.begins_with("map="): var one := SMap.load_file("res://maps/%s.json" % x.substr(4)); if one: return one
-	return a.pick_random() if a else SMap.empty()
+	if a.is_empty(): return SMap.empty()
+	if Game.testing: return a.pick_random()
+	var fresh := a.filter(func(x: Dictionary) -> bool: return not md + x.name in _played)
+	if fresh.is_empty(): fresh = a; _played = _played.filter(func(k: String) -> bool: return not k.begins_with(md))
+	var one: Dictionary = fresh.pick_random()
+	if n >= 4: for x in fresh: if x.w * x.h > one.w * one.h: one = x              # many people: the big one first
+	_played.append(md + one.name); return one
 static func mine_on() -> Array:                             # names of the own maps that take part
 	var x: Variant = JSON.parse_string(FileAccess.get_file_as_string(SMap.DIR + "_on.json")) if FileAccess.file_exists(SMap.DIR + "_on.json") else []
 	return x.filter(func(k: Variant) -> bool: return k is String) if x is Array else []
 
 func alive(t := -1) -> Array: return ids.filter(func(i: int) -> bool: return pl[i].on and (t < 0 or team[i] == t))
 func foe(a: int, b: int) -> bool: return a != b and (team.is_empty() or team.get(a, 0) != team.get(b, 1))
-func kit(id: int) -> Dictionary: return K.kits[pl[id].kit]
+func kit_at(i: int) -> Dictionary: return K.kits[i]         # a game may work kits out from the number instead
+func kit(id: int) -> Dictionary: return kit_at(pl[id].kit)
 func eye(o: Dictionary) -> Vector3: return o.p + Vector3.UP * (.92 if o.fl & SCtl.DUCK else 1.45)
 func ev(a: Array) -> void: _ev.append(a)
-func set_kit(id: int, k: int) -> void: pl[id].kit = k; pl[id].slot = 0; pl[id].used = 0
+func set_kit(id: int, k: int) -> void: pl[id].kit = k; pl[id].slot = 0; pl[id].used = 0; pl[id].bag = SCtl.bag_of(kit(id))
 
 func spawn(id: int, safe := 1.5) -> void:                   # the place that is furthest from trouble
 	var o: Dictionary = pl[id]; var best: Array = []; var bv := -INF; var key: String = spawn_key[id]; var a: Array = m.spawns[key]
@@ -56,7 +65,7 @@ func spawn(id: int, safe := 1.5) -> void:                   # the place that is 
 			if d < 1.3: v -= 100
 			if foe(i, id): v += minf(d, 22) * .5 - (12.0 if d < 30 and m.sees(s[0] + Vector3.UP * 1.4, eye(pl[i])) else 0.0)
 		if v > bv: bv = v; best = s
-	o.p = best[0]; o.y = best[1]; o.q = 0.0; o.v = Vector3.ZERO; o.fl = 0; o.on = true; o.life += 1; o.hp = kit(id).get("hp", 100) * o.get("plus", 1.0); o.max = o.hp; o.safe = safe; o.lid = 0.0; o.slot = 0; o.used = 0; o.bud = 1.0; o.by = {}; o.hist.clear()
+	o.p = best[0]; o.y = best[1]; o.q = 0.0; o.v = Vector3.ZERO; o.fl = 0; o.on = true; o.life += 1; o.hp = kit(id).get("hp", 100) * o.get("plus", 1.0); o.max = o.hp; o.safe = safe; o.lid = 0.0; o.slot = 0; o.used = 0; o.bud = 1.0; o.by = {}; o.hist.clear(); o.bag = SCtl.bag_of(kit(id))
 	if bots.has(id): bots[id].born()
 
 func bot(id: int, p: Pad, dt: float) -> void:
@@ -66,7 +75,7 @@ func bot(id: int, p: Pad, dt: float) -> void:
 func tick(dt: float) -> void:
 	_step += 1
 	for id: int in ids:
-		var o: Dictionary = pl[id]; o.safe -= dt; o.lid -= dt; o.bud = minf(o.bud + 7.8 * kn("speed") * dt * (1.7 if K.kits[o.kit].get("slide", false) else 1.1), 7.0); o.tok = minf(o.tok + dt, .5)
+		var o: Dictionary = pl[id]; o.safe -= dt; o.lid -= dt; o.bud = minf(o.bud + 7.8 * kn("speed") * dt * (1.7 if kit(id).get("slide", false) else 1.1), 7.0); o.tok = minf(o.tok + dt, .5)
 		if o.on: _take(id, o, pad(id).ext, dt)
 		elif time >= o.back and again < INF: spawn(id)
 		o.hist.append(Vector4(o.p.x, o.p.y, o.p.z, 1.0 if o.fl & SCtl.DUCK else 0.0))
@@ -83,9 +92,10 @@ func tick(dt: float) -> void:
 func rules(_dt: float) -> void: pass                        # the game itself
 func killed(_id: int, _by: int, _gun: int) -> void: pass
 func used(_id: int, _ability: String) -> void: pass         # smoke, flash, dash, lid and soup are done here already
+func wished(_id: int, _n: int) -> void: pass                # somebody asked for number n with SCtl.ask (a shop)
 func rolled(_id: int, _yaw: float) -> void: pass            # paint roller
 func splat(_pos: Vector3, _nrm: Vector3, _by: int, _r: float) -> void: pass
-func goal(_id: int, _b: SBot) -> Dictionary: return {}      # {p: where to, stay: hold the place, use: press E, look: point to watch, run: do not stop to fight}
+func goal(_id: int, _b: SBot) -> Dictionary: return {}      # {p: where to, stay: hold the place, use: press E, look: point to watch, run: do not stop to fight, calm: do not chase anybody far}
 
 func pack() -> void:
 	var d := {}
@@ -106,8 +116,10 @@ func _take(id: int, o: Dictionary, x: Array, dt: float) -> void:            # ne
 		if ok: o.v = o.v.lerp((q - o.p) / dt, .25); o.p = q; o.bud -= h
 		else: o.life += 1; o.bud = 1.0; return       # back to where the host last believed him, a new life number puts the player there
 	else: o.v *= .75
-	o.y = wrapf(x[2].x, -PI, PI); o.q = clampf(x[2].y, -1.56, 1.56); o.fl = x[3] & 255
-	var guns: Array = K.kits[o.kit].guns
+	o.y = wrapf(x[2].x, -PI, PI); o.q = clampf(x[2].y, -1.56, 1.56); o.fl = x[3] & 255; o.sel = (x[3] >> 8) & 15
+	var ask_: int = (x[3] >> 12) & 2047
+	if ask_ != o.wish: o.wish = ask_; if ask_ & 31: wished(id, ask_ & 31)
+	var guns: Array = kit(id).guns
 	if x[5] >= 0 and x[5] < guns.size() and x[5] != o.slot: o.slot = x[5]; o.used = 0
 	if o.sn < 0 or x[6] < o.sn or x[6] > o.sn + 40: o.sn = x[6]
 	for k in range(maxi(x[6] - 2, o.sn + 1), x[6] + 1):
@@ -215,9 +227,10 @@ func blast(at: Vector3, r: float, by: int, gi: int, dmg: float, direct := 0) -> 
 		if t != by: hurt(t, by, dmg if t == direct else dmg * (1.0 - .65 * l / r), gi, false)
 
 func _ability(id: int, o: Dictionary) -> void:
-	var k: String = kit(id).get("ab", ""); var cd: float = kit(id).get("abcd", .5)
-	if k.is_empty() or time - o.ab_t < cd * .8 - .1 or S.get("mute", false): return
-	o.ab_t = time; o.safe = 0.0
+	if o.sel >= o.bag.size() or o.bag[o.sel][1] == 0: return
+	var k: String = o.bag[o.sel][0]; var cd: float = kit(id).get("abcd", .5)
+	if time - o.ab_t < cd * .8 - .1 or S.get("mute", false): return
+	o.ab_t = time; o.safe = 0.0; o.bag[o.sel][1] -= 1
 	match k:
 		"dash": o.bud = 9.0; ev(["ds", id])
 		"shield": o.lid = 4.0; ev(["ld", id])
@@ -248,6 +261,7 @@ func hurt(id: int, by: int, dmg: float, gi: int, head: bool) -> void:
 	if not o.on or o.safe > 0 or over: return
 	if o.lid > 0 and by != id:
 		var d: Vector3 = pl[by].p - o.p; if Vector3(sin(o.y), 0, cos(o.y)).dot(d.normalized()) > .35: dmg *= .12; ev(["cl", id])
+	if o.arm > 0 and by != id: var a := minf(o.arm, dmg * .5); o.arm -= a; dmg -= a          # a vest takes half of it
 	dmg = minf(maxf(1, roundf(dmg)), ceilf(o.hp)); o.hp -= dmg; pl[by].dmg += dmg; o.by[by] = time
 	ev(["h", id, by, int(dmg), head]); if bots.has(id): bots[id].hit_by(by)
 	if o.hp <= 0: die(id, by, gi, head)
@@ -301,9 +315,9 @@ func local_input(id: int, p: Pad) -> Array:
 	var c: SCtl = ctls[id]
 	if e[6] != c.life:
 		if c.life >= 0 and c.kit_i == e[5] and e[2] & ON and _was_on: c.p = e[0]; c.old = e[0]; c.v = Vector3.ZERO      # the host put me back
-		else: c.reset(e[0], e[1].x, K.kits[e[5]])
+		else: c.reset(e[0], e[1].x, kit_at(e[5]))
 		c.life = e[6]; c.kit_i = e[5]
-	elif e[5] != c.kit_i: c.set_kit(K.kits[e[5]]); c.kit_i = e[5]
+	elif e[5] != c.kit_i: c.set_kit(kit_at(e[5])); c.kit_i = e[5]
 	_was_on = e[2] & ON != 0
 	var go := want_mouse() and _was_on; var hot := go and caught()
 	if _eat and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): _eat = false
@@ -313,9 +327,11 @@ func local_input(id: int, p: Pad) -> Array:
 		for i in 3: if _edge(KEY_1 + i): Game.me.answer(id, i)
 	if go:
 		if _edge(KEY_R): c.want_load = true
-		if _edge(KEY_Q) or _edge(KEY_G): c.want_ab = true
-		var form: bool = Game.me.mine.has(id)
-		for i in 3:
+		var form: bool = Game.me.mine.has(id); var taken := keys(c)
+		if not taken:
+			if _edge(KEY_Q): c.want_ab = true
+			if _edge(KEY_G): c.want_next = true
+		if not taken: for i in 3:
 			if _edge(KEY_1 + i):
 				if form: Game.me.answer(id, i)
 				else: c.pick(i)
@@ -326,6 +342,7 @@ func local_input(id: int, p: Pad) -> Array:
 		c.step(1.0 / 60); if pic: pic.own(id, c)
 	return c.ext(pic.now if pic else time)
 var _was_on := false
+func keys(_c: SCtl) -> bool: return false                   # a game may take the number keys for itself
 func _knobs(c: SCtl) -> void: c.grav = kn("grav"); c.fric = kn("fric"); c.speed = kn("speed")
 func feel(_id: int, _c: SCtl) -> void: pass                 # a game may change how the ground feels (paint)
 
@@ -342,4 +359,5 @@ func hud_text() -> Array: return []                         # [[text, colour], â
 func hud_marks() -> Array: return []                        # [[position, text, colour], â€¦] shown on screen and on the small map
 func hud_note(_id: int) -> Array: return []                 # [text, progress 0..1] in the middle, e.g. planting
 func hud_draw(_h: SHud) -> void: pass
+func click_at(c: Vector2, _z: Vector2) -> Vector2: return c                 # where "click to aim" is written
 func scores() -> String: return ""                          # team score "2 : 1"

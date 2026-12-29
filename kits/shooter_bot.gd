@@ -81,16 +81,18 @@ func _see() -> void:
 	if _vis and hide_t <= 0 and (low < .4 or ctl.load_t > .7) and not _goal.get("run", false) and g.rng.randf() < .35: _cover()
 	var want: Vector3 = hide if hide_t > 0 else _goal.p
 	if foe and hide_t <= 0 and not _goal.get("run", false) and not _goal.get("stay", false):
-		var gun := SGuns.g(ctl.gun()); if gun.get("shot", "") in ["melee", "roll"] or gun.has("fall") and o.p.distance_to(last) > gun.fall[0] * 1.2 or not _vis: want = last
+		var gun := SGuns.g(ctl.gun()); if gun.get("shot", "") in ["melee", "roll"] or gun.has("fall") and o.p.distance_to(last) > gun.fall[0] * 1.2 or not _vis and not (_goal.get("calm", false) and o.p.distance_to(last) > 9): want = last
 	go(want)
-	if _ab <= 0 and ctl.kit.get("ab", ""): _wish()
+	if _ab <= 0 and ctl.bag: _wish()
 
 func _wish() -> void:
-	_ab = g.rng.randf_range(1.5, 4); var k: String = ctl.kit.ab; var d := last.distance_to(o.p) if foe else 99.0
+	_ab = g.rng.randf_range(1.5, 4); ctl.sel = g.rng.randi() % ctl.bag.size(); if ctl.ab_left == 0: ctl._next()
+	var k: String = ctl.bag[ctl.sel][0]; var d := last.distance_to(o.p) if foe else 99.0
 	match k:
 		"dash": ctl.want_ab = foe != 0 and (d < 9 or o.hp < 45) or g.rng.randf() < .12
 		"shield": ctl.want_ab = foe != 0 and _vis
 		"heal": ctl.want_ab = g.ids.any(func(t: int) -> bool: return g.pl[t].on and not g.foe(id, t) and g.pl[t].hp < g.pl[t].max * .65 and g.pl[t].p.distance_to(o.p) < 4)
+		"flash": ctl.want_ab = foe != 0 and not _vis and d > 5 and d < 18       # around the corner, not into his face
 		_: ctl.want_ab = foe != 0 and d > 6 and d < 20 or g.time > 12 and g.rng.randf() < .1
 	if ctl.want_ab: _step_ab = true
 var _step_ab := false
@@ -147,7 +149,7 @@ func _act(dt: float) -> void:
 		if melee: ctl.fire = l < gun.reach + .2 and off < .6
 		elif hide_t <= 0:
 			_burst -= dt; if _burst < -_pause: _burst = g.rng.randf_range(.35, .9); _pause = g.rng.randf_range(.12, .5) * (1.4 - skill)
-			ctl.fire = seen > lerpf(.6, .28, skill) + (.35 if gun.has("ads") else 0.0) and off < tol and (_burst > 0 or l < 7) and (ctl.since > gun.c * (1.0 if gun.has("auto") else 1.25))
+			ctl.fire = seen > lerpf(.6, .28, skill) - (.16 if stay else 0.0) + (.35 if gun.has("ads") else 0.0) and off < tol and (_burst > 0 or l < 7) and (ctl.since > gun.c * (1.0 if gun.has("auto") else 1.25))
 			ctl.alt = gun.has("ads") and l > 6 or l > 16 and gun.zoom > 1.2
 			if gun.has("ads") and l > 6: ctl.fire = ctl.fire and ctl.aim > .95
 			if not _goal.get("run", false) and gun.get("shot", "") != "roll":

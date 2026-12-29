@@ -4,7 +4,8 @@ const TH := {
 	"attic": {"floor": ["#94806a", 4], "rug": "#7d5a63", "wall": ["books", "carton", "books", "planks"], "pal": ["#8b9ca3", "#b08a68", "#98a37e", "#c0a878", "#96808f", "#7d9298", "#b8977a"], "wood": "#b39a78", "trim": "#e0b25c", "sky": ["#c98a52", "#f0cd98"], "sun": "#ffe2b0", "out": 4},
 	"kitchen": {"floor": ["#d6cfb8", 5], "rug": "#7f9a94", "wall": ["cereal", "tiles", "cereal", "tins", "tiles"], "pal": ["#9fb8aa", "#c9ab74", "#92a7b8", "#bf9d82", "#aeb48d", "#a19eb2"], "wood": "#b98f62", "trim": "#5f8f8a", "sky": ["#9fc3cf", "#f3ead2"], "sun": "#fff3dc", "out": 5},
 	"cellar": {"floor": ["#8b8a86", 12], "rug": "#6d6a58", "wall": ["brick", "brick", "carton", "tins"], "pal": ["#a9826b", "#9a9082", "#88959c", "#ad986e", "#828d78"], "wood": "#8a6a48", "trim": "#c9a24e", "sky": ["#5f6f86", "#c4b594"], "sun": "#ffe6c0", "out": 12},
-	"shed": {"floor": ["#87715a", 4], "rug": "#5f7355", "wall": ["planks", "planks", "brick", "tins", "carton"], "pal": ["#879e7e", "#a89374", "#8d9aa5", "#b59c69", "#9c8069"], "wood": "#9a7a52", "trim": "#7fa65a", "sky": ["#87b0c4", "#e6e2bc"], "sun": "#fff0cf", "out": 12}}
+	"shed": {"floor": ["#87715a", 4], "rug": "#5f7355", "wall": ["planks", "planks", "brick", "tins", "carton"], "pal": ["#879e7e", "#a89374", "#8d9aa5", "#b59c69", "#9c8069"], "wood": "#9a7a52", "trim": "#7fa65a", "sky": ["#87b0c4", "#e6e2bc"], "sun": "#fff0cf", "out": 12},
+	"yard": {"floor": ["#bfa984", 12], "rug": "#7f9a5c", "wall": ["hedge", "planks", "carton", "planks", "hedge", "books"], "pal": ["#8fa9a0", "#b9875f", "#a3ad78", "#c7a765", "#a88a86", "#8a9fb0"], "wood": "#b08a5e", "trim": "#d9a94c", "sky": ["#6fb0d2", "#f6e7c6"], "sun": "#fff0d0", "out": 12}}
 
 static func h(a: int, b: int, c := 0) -> int: return absi(hash(Vector3i(a, b, c)))
 static func f(a: int, b: int, c := 0) -> float: return float(h(a, b, c) % 1000) / 1000.0
@@ -39,7 +40,7 @@ static func mesh(m: SMap, outside := true) -> ArrayMesh:
 	if m.path.size() > 1:                 # chalk track
 		var s := 0.0
 		while s < m.path_len: var a := m.on_path(s); var e := m.on_path(s + .5); var q := (e - a).normalized(); for k: float in [-.55, .55]: b.box(Vector3(.09, .02, .46), a.lerp(e, .5) + Vector3(-q.z, 0, q.x) * k + Vector3.UP * .012, Color("#e9dcc0"), 0, .005, Vector3(0, atan2(q.x, q.z), 0)); s += .8
-	for i in m.sites.size(): b.ring(2.05, .07, m.sites[i] + Vector3.UP * .02, Color("#ffb52e"), 10); b.ring(1.85, .03, m.sites[i] + Vector3.UP * .02, Color("#ffb52e"), 10)
+	for i in m.sites.size(): b.ring(SMap.RING, .07, m.sites[i] + Vector3.UP * .02, Color("#ffb52e"), 10); b.ring(SMap.RING - .2, .03, m.sites[i] + Vector3.UP * .02, Color("#ffb52e"), 10)
 	if outside: _around(b, m, t)
 	return b.done()
 
@@ -66,6 +67,9 @@ static func _wall(b: SBake, t: Dictionary, s: Vector3, p: Vector3, r: int) -> vo
 					b.box(size.call(wd, hh), pp + Vector3.UP * hh / 2, c, 0, .05); b.box(size.call(wd * 1.01, .1, -.02), pp + Vector3.UP * hh * .8, c.lerp(Color("#e8c777"), .55), 0, .02); b.box(size.call(wd * 1.01, .06, -.02), pp + Vector3.UP * hh * .2, c.lerp(Color("#e8c777"), .55), 0, .02); x += wd; j += 1
 			"carton":
 				var hh := 1.9 + .5 * f(r, k, 3); b.box(size.call(q, hh), pos + Vector3.UP * hh / 2, Color("#a5805a").darkened(.1 * f(r, k, 4)), 2, .05); b.box(size.call(q - .06, 4.1 - hh, .04), pos + Vector3.UP * (hh + (4.1 - hh) / 2), Color("#b8946a").darkened(.12 * f(r, k, 5)), 2, .05)
+			"hedge":
+				var c := Color("#86a85c").darkened(.12 * f(r, k, 6)); b.box(size.call(q, 3.9, .06), pos + Vector3.UP * 1.95, c, 13, .3); b.box(size.call(q + .02, .5, -.02), pos + Vector3.UP * .25, Color(t.wood).darkened(.3), 1, .04)
+				for x in 3: b.ball(.52, pos + (Vector3((x - 1) * q / 3, 0, 0) if long else Vector3(0, 0, (x - 1) * q / 3)) + Vector3.UP * (3.75 + .25 * f(r, k, x + 7)), c.lightened(.06 * x), 13, Vector3(1.1, .7, .9) if long else Vector3(.9, .7, 1.1), Vector3.ZERO, 10)
 			"planks", "brick":
 				b.box(size.call(q, 4.0), pos + Vector3.UP * 2, Color(t.wood).darkened(.1 * f(r, k, 6)) if kind == "planks" else Color("#ad8f7a"), 1 if kind == "planks" else 9, .03); b.box(size.call(q + .04, .16, -.08), pos + Vector3.UP * 4.02, Color(t.trim).darkened(.25), 0, .04); b.box(size.call(q + .02, .3, -.06), pos + Vector3.UP * .15, Color(t.wood).darkened(.35), 1, .04)
 			"tiles":
@@ -122,4 +126,6 @@ static func scene(to: Node3D, m: SMap, dark := false, outside := true) -> MeshIn
 	else: e.ambient_light_energy = .5
 	var n := MeshInstance3D.new(); n.mesh = mesh(m, outside); n.material_override = SBake.map_mat(m); to.add_child(n)
 	for i in m.sites.size(): var l := Make.label(to, "ABCDEFGH"[i % 8], m.sites[i] + Vector3.UP * .03, 240, Color("#ffb52e"), false); l.rotation = Vector3(-PI / 2, 0, 0); l.outline_size = 0; l.no_depth_test = false
+	for q in m.d.get("signs", []):           # letters on the walls: the way to the sites
+		var a: float = q[3] * TAU / 8; var dir := Vector3(sin(a), 0, cos(a)); var l := Make.label(to, q[0], Vector3(m.ox + q[1] + .5, 2.35, m.oz + q[2] + .5) + dir * .42, 300, Color("#fff1d6"), false); l.rotation = Vector3(0, atan2(-dir.x, -dir.z), 0); l.no_depth_test = false; l.modulate = Color("#fff1d6"); l.outline_size = 22
 	return n

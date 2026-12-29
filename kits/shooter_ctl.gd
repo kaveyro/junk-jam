@@ -37,7 +37,12 @@ var n := 0
 var last: Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 var ab := 0
 var ab_cd := 0.0
-var ab_left := 0
+var used_sel := 0                # which one was used last, for the host
+var bag: Array = []              # what can be used: [[name, how many are left (-1 = as many as you like)], …]
+var sel := 0                     # which of them is in the hand
+var ab_left: int:
+	get: return bag[sel][1] if bag else 0
+var wish := 0                    # a wish for the host, counted up so that the same one can come twice (see ask)
 var dash := 0.0
 var dash_v := Vector3.ZERO
 var now := 0.0                   # picture time of what is on the screen
@@ -51,6 +56,7 @@ var alt := false
 var use := false
 var want_load := false
 var want_ab := false
+var want_next := false
 var _fired := false
 var _jumped := false
 var _buf := 0.0
@@ -64,7 +70,10 @@ func tall() -> float: return lerpf(1.72, 1.15, duck)
 func reset(to: Vector3, f: float, k: Dictionary) -> void:
 	p = to; old = to; v = Vector3.ZERO; yaw = f; pitch = 0; duck = 0; rec = Vector2.ZERO; spray = 0; dash = 0; set_kit(k)
 func set_kit(k: Dictionary) -> void:
-	kit = k; slot = 0; ammo = k.guns.map(func(i: int) -> int: return SGuns.g(i).mag); load_t = 0; cool = .0; draw = .35; aim = 0; ab_cd = 0; ab_left = k.get("abn", 0)
+	kit = k; slot = 0; ammo = k.guns.map(func(i: int) -> int: return SGuns.g(i).mag); load_t = 0; cool = .0; draw = .35; aim = 0; ab_cd = 0; bag = bag_of(k); sel = 0
+static func bag_of(k: Dictionary) -> Array: return k.bag.duplicate(true) if k.has("bag") else [[k.ab, k.get("abn", 0)]] if k.get("ab", "") else []
+func ask(n: int) -> void: wish = ((wish / 32 + 1) % 64) * 32 + n      # n: 1 to 31
+func _next() -> void: for i in range(1, bag.size()): if bag[(sel + i) % bag.size()][1] != 0: sel = (sel + i) % bag.size(); return
 func pick(i: int) -> void: if i != slot and i >= 0 and i < kit.guns.size(): slot = i; load_t = 0; draw = .32; cool = 0; aim = 0; spray = 0; out.append(["draw"])
 
 func top_speed() -> float:
@@ -135,12 +144,14 @@ func _gun(dt: float) -> void:
 	if want_load and load_t <= 0 and ammo[slot] < g.mag: load_t = g.rel; out.append(["load"])
 	want_load = false
 	var press := fire and not _fired; _fired = fire
-	if stopped: want_ab = false; return
-	if want_ab and kit.get("ab", "") and ab_cd <= 0 and ab_left != 0:
-		ab += 1; ab_left -= 1; ab_cd = kit.get("abcd", .5); out.append(["ab", kit.ab])
-		if kit.ab == "dash":
+	if stopped: want_ab = false; want_next = false; return
+	if want_next: _next(); want_next = false; out.append(["draw"])
+	if want_ab and bag and ab_cd <= 0 and ab_left != 0:
+		var what: String = bag[sel][0]; used_sel = sel; ab += 1; bag[sel][1] -= 1; ab_cd = kit.get("abcd", .5); out.append(["ab", what])
+		if what == "dash":
 			var d := Vector3(sin(yaw), 0, cos(yaw)); if move != Vector2.ZERO: d = Vector3(-cos(yaw) * move.x - sin(yaw) * move.y, 0, sin(yaw) * move.x - cos(yaw) * move.y).normalized()
 			dash = .2; dash_v = d * 21; v.y = maxf(v.y, .5)
+		if ab_left == 0: _next()
 	want_ab = false
 	if not fire or cool > 0 or draw > 0 or load_t > 0 or not (press or g.has("auto") or since > g.c * 1.7): return
 	if g.mag > 0 and ammo[slot] <= 0: load_t = g.rel; out.append(["empty"]); out.append(["load"]); return
@@ -156,5 +167,5 @@ func _gun(dt: float) -> void:
 
 func ext(seat_now: float) -> Array:
 	now = seat_now
-	var f := (0 if ground else AIR) | (DUCK if duck > .5 else 0) | (SLOW if slow else 0) | (AIM if aim > .5 else 0) | (LOAD if load_t > 0 else 0) | (USE if use else 0) | (DASH if dash > 0 else 0) | (SLIDE if low and surf > 0 else 0)
+	var f := (0 if ground else AIR) | (DUCK if duck > .5 else 0) | (SLOW if slow else 0) | (AIM if aim > .5 else 0) | (LOAD if load_t > 0 else 0) | (USE if use else 0) | (DASH if dash > 0 else 0) | (SLIDE if low and surf > 0 else 0) | used_sel << 8 | wish << 12
 	return [life, p, Vector2(yaw + rec.x, pitch + rec.y), f, now, slot, n, last[0], last[1], last[2], ab]
