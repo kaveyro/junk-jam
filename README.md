@@ -42,4 +42,8 @@ bash tests/check.sh mod=soccer,dash     # let bots play and check
 
 The scripts are written for Git Bash on Windows and expect Godot under `C:/Godot` (change it with `GODOT=...`). More details, in German: [README.de.md](README.de.md), [all games](docs/GAMES.md), [how to add a game](docs/MODULES.md), [plan](PLAN.md).
 
-Typeface: Nunito (SIL Open Font License). License texts are in [web/page/licenses.txt](web/page/licenses.txt).
+## License
+
+Completely free: [CC0 1.0](LICENSE). Use, change, share or sell the code, figures, sounds, music and texts, without asking and without naming anyone.
+
+Two things are by others and keep their own licenses: the typeface Nunito (`assets/nunito.woff2`, SIL Open Font License) and the shaders captured from Godot (`web/page/shader.json`, MIT). Built versions also contain the Godot Engine. The texts are in [web/page/licenses.txt](web/page/licenses.txt).
