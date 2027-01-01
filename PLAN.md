@@ -44,13 +44,16 @@ Auf einem Dachboden erwacht der Krempel zum Leben und spielt gegeneinander: Teek
 
 Der kostenlose Tarif von Cloudflare reicht nach meiner Rechnung für ungefähr vier Stunden Online-Runde zu fünft am Tag, alle Räume zusammen. Danach ist bis zum nächsten Tag (0 Uhr UTC) Schluss mit neuen Räumen. Der bezahlte Tarif ab 5 Dollar im Monat hebt das auf. Spielen am selben Bildschirm mit Controllern und Tastatur braucht den Server gar nicht, Handys schon.
 
-## Als Nächstes (Rückmeldung vom 29.12.2026, noch nicht angefangen)
+## Erledigt am 01.01.2027 (Rückmeldung vom 29.12.2026, Fassung 0.4.0)
 
-- [ ] **Über den Daumen** (`ballpark`), **Für die Tonne** (`hoops`) und **Badematten-Ahoi** (`raft`) aus der Auswahl nehmen: verstecken oder löschen
-- [ ] **Reinfall Guys** (`dash`) deutlich ausbauen: soll sich wie eine große Hindernis-Show anfühlen
-- [ ] **Rempelernte** (`bumper`): Platte zu klein, man fällt sofort herunter
-- [ ] **Overkokelt** (`kitchen`): Laufen fühlt sich komisch an, an den Rändern wird man langsamer
-- [ ] **Achtung, das Kabel!** (`cables`): im Kabel sind immer Lücken, das soll nicht so sein
+- **Versteckt** (`"off": true` in `module.json`): Über den Daumen, Für die Tonne, Badematten-Ahoi, Nachmacher, Hütchenspiel, Kissenkönig, Kopfsache, Im Porzellanladen. Es bleiben 84 Spiele.
+- **Reinfall Guys** (`dash`): eine Show aus drei Runden mit zwölf Teilnehmern, fünf neue Hindernisse, Hechtsprung, Festhalten, Finale um die Krone; wer raus ist, darf stören
+- **Brüllhalla** (`rumble`): neu gebaut. Fünf Knöpfe (Springen, leicht, schwer, Ausweichen, Werfen), Sprint und Sprintsprung, zwei Luftsprünge, Wandsprung, schnelles Fallen, Angriff aus dem Ausweichen, dreizehn Schläge, sieben Waffen mit eigenen Schlägen (zwei je Figur), Bombe, Mausefalle, Nadelkissen, fünf Karten, Schaden als Farbe
+- **Rempelernte** größere Platte, **Overkokelt** kein Bremsen an Kanten, **Achtung, das Kabel!** ohne Lücken, **Plumps Club** sicherer Start
+- **Shooter**: Schüsse prüfen gegen das gezeigte Modell statt gegen grobe Kästen
+- **Draufvoll, Garstig Phone, Kritzl.oi, Fibkohl**: Bilder und Auswahl immer sichtbar, das Textfeld bleibt aktiv, nicht abgeschickte Bilder gehen nicht verloren
+
+Offen: Brüllhalla kennt nur die Spielart mit drei Leben. Denkbar sind Teams und ein Spiel auf Zeit.
 
 ## Wie es weitergeht
 

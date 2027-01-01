@@ -284,9 +284,10 @@ func _intro() -> void:
 	for s in g.my_seats(): for k: String in g.kinds(s): if not k in kinds and not (k == "pad" and m.need == "mouse"): kinds.append(k)
 	if two and m.need != "": var tp := UI.panel(UI.ORANGE, 14, 12, 0); tp.add_child(UI.text(L.t("Take mouse and keyboard now!", "Jetzt Maus und Tastatur nehmen!") if m.need == "mouse" else L.t("Keep mouse and keyboard within reach!", "Maus und Tastatur bereithalten!"), 30, UI.DARK, 1000, true)); b.add_child(tp)
 	for k: String in kinds:
-		var r := UI.row(26); r.add_child(UI.text({"kbm": L.t("Keyboard", "Tastatur"), "kb2": L.t("Arrows", "Pfeile"), "pad": "Controller", "phone": L.t("Phone", "Handy")}[k], 22, UI.ORANGE, 900))
+		var r: Container = UI.row(26); if m.btn.size() > 4: r = HFlowContainer.new(); r.add_theme_constant_override("h_separation", 26); r.custom_minimum_size.x = 1000
+		r.add_child(UI.text({"kbm": L.t("Keyboard", "Tastatur"), "kb2": L.t("Arrows", "Pfeile"), "pad": "Controller", "phone": L.t("Phone", "Handy")}[k], 22, UI.ORANGE, 900))
 		if m.need == "secret": r.add_child(UI.text(L.t("Answer on your phone or your own screen", "Antworten auf dem Handy oder am eigenen Bildschirm"), 22, UI.BROWN, 800))
-		else: for i in m.btn.size(): r.add_child(UI.text(("" if m.need == "mouse" and i in [1, 2] else Devices.label(k, i) + ": ") + L.p(m.btn[i]), 22, UI.BROWN, 800))
+		else: for i in m.btn.size(): r.add_child(UI.text(("" if m.need == "mouse" and i in [1, 2] else Devices.label(k, i, m.get("keys", "") == "brawl") + ": ") + L.p(m.btn[i]), 22, UI.BROWN, 800))
 		b.add_child(r); _rows[k] = r
 	device_changed()
 	if not g.mod.team.is_empty(): b.add_child(_teams())
@@ -353,6 +354,7 @@ func forms_changed() -> void:
 	var a := g.mine.keys().filter(func(id: int) -> bool: return g.seat(id).kind != "phone" and not g.mine[id].get("own", false)); var key := str(a.map(func(id: int) -> int: return g.mine[id].uid))
 	if key == _form_key: return
 	_form_key = key; _clear(over); paint = null
+	if OS.has_feature("web"): JavaScriptBridge.eval("window.ASK='%s'" % (" ".join(a.map(func(id: int) -> String: return "%s %d" % [g.mine[id].t, g.mine[id].uid]))), true)      # for tests/draw.mjs
 	if a.is_empty(): return
 	if g.own_screen() == a[0]: _form(a[0], g.mine[a[0]]); return
 	var p := UI.panel(UI.CREAM, 20, 20, 8); place(p, Control.PRESET_CENTER_BOTTOM, Vector2(0, -26), over); var v := UI.col(10); p.add_child(v); var seen := []
@@ -374,17 +376,17 @@ func _form(id: int, f: Dictionary) -> void:
 			if r is GridContainer: r.columns = 3 if f.o.size() > 6 else 2; r.add_theme_constant_override("h_separation", 12); r.add_theme_constant_override("v_separation", 10)
 			else: (r as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 			v.add_child(r)
-			for i in f.o.size(): var b := UI.button(((["1", "2", "3", "4"] if g.numbered() else ["◀", "▲", "▶", "▼"])[i] + "  " if few else "") + L.p(f.o[i]), func() -> void: g.answer(id, i), [Color("#2f7fe0"), Color("#f7c325"), Color("#ee4b3a"), Color("#3fae55")][i % 4], 26); b.focus_mode = Control.FOCUS_NONE if few else Control.FOCUS_ALL; r.add_child(UI.grow(b))
+			for i in f.o.size(): var b := UI.button(((["1", "2", "3", "4"] if g.numbered() else ["◀", "▲", "▶", "▼"])[i] + "  " if few else "") + L.p(f.o[i]), func() -> void: g.answer(id, i), [Color("#2f7fe0"), Color("#f7c325"), Color("#ee4b3a"), Color("#3fae55")][i % 4], 26); b.focus_mode = Control.FOCUS_NONE if few else Control.FOCUS_ALL; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.custom_minimum_size.x = clampf(b.text.length() * 15 + 60, 150, (1640.0 if few else 1400.0) / (f.o.size() if few else r.columns)); r.add_child(UI.grow(b))      # long answers wrap instead of leaving the screen
 		"text":
-			var r := UI.row(); v.add_child(r); var e := UI.edit("", L.t("Type here", "Hier schreiben"), f.get("max", 40)); e.custom_minimum_size.x = 720; r.add_child(UI.grow(e))
-			var go := func() -> void: if e.text.strip_edges(): var t := e.text; e.clear(); g.answer(id, t)
-			e.text_submitted.connect(func(_t: String) -> void: go.call(); if is_instance_valid(e) and e.is_inside_tree(): UI.focus(e)); r.add_child(UI.button(L.t("Send", "Abschicken"), go, UI.ORANGE)); e.grab_focus.call_deferred()
+			var r := UI.row(); v.add_child(r); var e := UI.edit("", L.t("Type here", "Hier schreiben"), f.get("max", 40)); e.custom_minimum_size.x = 720; e.keep_editing_on_text_submit = true; e.text_changed.connect(func(t: String) -> void: if not f.get("keep", false): g.draft(id, t)); r.add_child(UI.grow(e))
+			var go := func() -> void: if e.text.strip_edges(): var t := e.text; e.clear(); g.answer(id, t); if is_instance_valid(e) and e.is_inside_tree(): e.grab_focus.call_deferred(); e.edit.call_deferred()
+			e.text_submitted.connect(func(_t: String) -> void: go.call()); r.add_child(UI.button(L.t("Send", "Abschicken"), go, UI.ORANGE)); e.grab_focus.call_deferred()
 		"draw":
 			paint = Paint.new(); paint.can_draw = true; paint.custom_minimum_size = Vector2(900, 620); v.add_child(paint); var r := UI.row(8); v.add_child(r)
 			for i in 9: var b := UI.button("  ", func() -> void: paint.pen = i, Paint.PAL[i], 20); b.focus_mode = Control.FOCUS_NONE; r.add_child(b)
 			r.add_child(UI.grow(UI.gap(1, 8))); r.add_child(UI.button(L.t("Undo", "Zurück"), func() -> void: paint.undo(), UI.GOLD, 20)); r.add_child(UI.button(L.t("Clear", "Leeren"), func() -> void: paint.clear(), UI.GOLD, 20))
-			if f.get("keep", false): paint.changed = func() -> void: _live = .15
-			else: r.add_child(UI.button(L.t("Done", "Fertig"), func() -> void: if paint and paint.strokes: g.answer(id, paint.strokes), UI.ORANGE, 22))
+			paint.changed = func() -> void: _live = maxf(_live, .15 if f.get("keep", false) else .5)
+			if not f.get("keep", false): r.add_child(UI.button(L.t("Done", "Fertig"), func() -> void: if paint and paint.strokes: g.answer(id, paint.strokes), UI.ORANGE, 22))
 
 var _live := 0.0
 var _lag := 0.0; var _lagn := 0; var _calm := 0.0
@@ -401,7 +403,10 @@ func _process(dt: float) -> void:
 	_watch_speed(dt)
 	if _live > 0:
 		_live -= dt
-		if _live <= 0 and paint and g.own_screen() and g.mine.has(g.own_screen()): g.answer(g.own_screen(), paint.strokes.duplicate(true))
+		if _live <= 0 and paint and g.own_screen() and g.mine.has(g.own_screen()):
+			var o: int = g.own_screen(); var d := paint.strokes.duplicate(true)
+			if g.mine[o].get("keep", false): g.answer(o, d)
+			else: g.draft(o, d)
 	if g.mod and clock:
 		var s := ceili(g.mod.left()); clock.text = "%d:%02d" % [s / 60, s % 60]
 		if s != _last and s <= 5 and s > 0 and g.flow.phase == "play" and _last > 0: Sfx.play("beep"); clock.add_theme_color_override("font_color", UI.ORANGE)

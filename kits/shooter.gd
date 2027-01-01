@@ -50,7 +50,7 @@ func alive(t := -1) -> Array: return ids.filter(func(i: int) -> bool: return pl[
 func foe(a: int, b: int) -> bool: return a != b and (team.is_empty() or team.get(a, 0) != team.get(b, 1))
 func kit_at(i: int) -> Dictionary: return K.kits[i]         # a game may work kits out from the number instead
 func kit(id: int) -> Dictionary: return kit_at(pl[id].kit)
-func eye(o: Dictionary) -> Vector3: return o.p + Vector3.UP * (.92 if o.fl & SCtl.DUCK else 1.45)
+func eye(o: Dictionary) -> Vector3: return o.p + Vector3.UP * lerpf(1.45, .92, o.get("dk", 1.0 if o.fl & SCtl.DUCK else 0.0))
 func ev(a: Array) -> void: _ev.append(a)
 func set_kit(id: int, k: int) -> void: pl[id].kit = k; pl[id].slot = 0; pl[id].used = 0; pl[id].bag = SCtl.bag_of(kit(id))
 
@@ -112,11 +112,12 @@ func _take(id: int, o: Dictionary, x: Array, dt: float) -> void:            # ne
 	var q: Vector3 = x[1]; var h := Vector2(q.x - o.p.x, q.z - o.p.z).length()
 	if q != o.p:
 		var ok: bool = h <= o.bud + .1 and q.y > -.2 and q.y < 9
-		if ok and not bots.has(id): ok = not m.inside(q) and q.y - m.floor_at(Vector3(q.x, q.y + .1, q.z)) < 4.6 / maxf(.3, kn("grav")) and (h < .6 or m.sees(o.p + Vector3.UP * 1.1, q + Vector3.UP * 1.1) or m.sees(o.p + Vector3.UP * 2.0, q + Vector3.UP * 2.0))
+		if ok and not bots.has(id): ok = not m.inside(q) and q.y - m.floor_at(Vector3(q.x, q.y + .1, q.z)) < 4.6 / maxf(.3, kn("grav")) and (h < .6 or m.clear(o.p + Vector3.UP * 1.1, q + Vector3.UP * 1.1) or m.clear(o.p + Vector3.UP * 2.0, q + Vector3.UP * 2.0))
 		if ok: o.v = o.v.lerp((q - o.p) / dt, .25); o.p = q; o.bud -= h
 		else: o.life += 1; o.bud = 1.0; return       # back to where the host last believed him, a new life number puts the player there
 	else: o.v *= .75
-	o.y = wrapf(x[2].x, -PI, PI); o.q = clampf(x[2].y, -1.56, 1.56); o.fl = x[3] & 255; o.sel = (x[3] >> 8) & 15
+	o.y = wrapf(x[2].x, -PI, PI); o.q = clampf(x[2].y, -1.56, 1.56); o.fl = x[3] & 255; var dk: float = o.get("dk", 0.0); var low: bool = (o.fl & SCtl.DUCK) != 0; if (dk > .5) != low: dk = .5 + (.01 if low else -.01)      # the eye sinks as smoothly as on the own screen
+	o["dk"] = move_toward(dk, 1.0 if low else 0.0, dt * 7); o.sel = (x[3] >> 8) & 15
 	var ask_: int = (x[3] >> 12) & 2047
 	if ask_ != o.wish: o.wish = ask_; if ask_ & 31: wished(id, ask_ & 31)
 	var guns: Array = kit(id).guns

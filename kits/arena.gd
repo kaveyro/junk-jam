@@ -13,6 +13,7 @@ func rad() -> float: return .5 * kn("size")
 func add_pl(id: int, p: Vector3, f := 0.0) -> Dictionary:
 	pl[id] = {"p": p, "v": Vector3.ZERO, "f": f, "on": true, "stun": 0.0, "safe": 0.0, "cd": 0.0, "air": false, "carry": false, "dash": 0.0}
 	return pl[id]
+var glide := false
 func circle_spawn(r := 5.0, y := 0.0) -> void:
 	for i in ids.size(): var a := TAU * i / ids.size() + .4; add_pl(ids[i], Vector3(cos(a) * r, y, sin(a) * r), atan2(-cos(a), -sin(a)))
 func alive() -> Array: return ids.filter(func(i: int) -> bool: return pl[i].on)
@@ -22,6 +23,8 @@ func floor_at(_p: Vector3) -> float: return 0.0         # -INF is a hole
 func walk(id: int, p: Pad, dt: float, speed := 7.0, accel := 60.0, jump := 0.0) -> void:
 	var o: Dictionary = pl[id]; o.stun = maxf(0, o.stun - dt); o.safe = maxf(0, o.safe - dt); o.cd = maxf(0, o.cd - dt); o.dash = maxf(0, o.dash - dt)
 	var want := Vector3(p.move.x, 0, p.move.y) * speed * kn("speed") if o.stun <= 0 else Vector3.ZERO
+	if glide and o.has("wn"):                      # pressed against furniture: run along it at full speed instead of rubbing
+		for w: Vector3 in o.wn: if want.dot(w) < 0: var t: Vector3 = want - w * want.dot(w); want = t.normalized() * want.length() if t.length() > want.length() * .3 else t
 	var fr := kn("fric") * (.25 if o.air else 1.0) * (.35 if o.stun > 0 or o.dash > 0 else 1.0)
 	var h := Vector3(o.v.x, 0, o.v.z).move_toward(want, accel * fr * dt)
 	o.v = Vector3(h.x, o.v.y - 30 * kn("grav") * dt, h.z)
@@ -36,7 +39,10 @@ func walk(id: int, p: Pad, dt: float, speed := 7.0, accel := 60.0, jump := 0.0) 
 		o.p.y = fl; o.v.y = 0; o.air = false
 	else: o.air = true
 	if fence: o.p.x = clampf(o.p.x, area.position.x + rad(), area.end.x - rad()); o.p.z = clampf(o.p.z, area.position.y + rad(), area.end.y - rad())
-	for w: Rect2 in walls: o.p = push_out(o.p, w, rad())
+	if glide: o["wn"] = []
+	for w: Rect2 in walls:
+		var was: Vector3 = o.p; o.p = push_out(o.p, w, rad())
+		if glide and o.p.distance_to(was) > .0001: var wn: Vector3 = (o.p - was).normalized(); o.wn.append(wn); o.v -= wn * minf(0, o.v.dot(wn))
 
 static func push_out(p: Vector3, w: Rect2, r: float) -> Vector3:
 	var q := Vector2(clampf(p.x, w.position.x, w.end.x), clampf(p.z, w.position.y, w.end.y)); var d := Vector2(p.x, p.z) - q; var l := d.length()

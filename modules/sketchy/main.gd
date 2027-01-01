@@ -34,7 +34,7 @@ func next(s: String) -> void:
 				if not hit: opt.append([[lies[i], lies[i]], [i]])
 			while opt.size() < 4: opt.append([pool.pop_back() if pool else ["A mistake", "Ein Versehen"], [-1]])
 			opt = shuffled(opt); K.o = opt.map(func(o: Array) -> Array: return o[0])
-			for i in ids: if i != a: ask(i, {"t": "choice", "q": ["Which title is real?", "Welcher Titel ist echt?"], "o": opt.map(func(o: Array) -> Array: return [o[0][0] + (" (yours)" if i in o[1] else ""), o[0][1] + (" (deiner)" if i in o[1] else "")]), "botspeed": .8, "own": opt.map(func(o: Array) -> bool: return i in o[1]).find(true)})
+			for i in ids: if i != a: ask(i, {"t": "choice", "q": ["Which title is real?", "Welcher Titel ist echt?"], "o": opt.map(func(o: Array) -> Array: return [o[0][0] + (" (yours)" if i in o[1] else ""), o[0][1] + (" (deiner)" if i in o[1] else "")]), "botspeed": .8, "mine": opt.map(func(o: Array) -> bool: return i in o[1]).find(true)})
 			begin("vote", 25)
 		"vote":
 			var good := []; var best := 0; var most := 0; var a: int = order[cur]
@@ -56,7 +56,7 @@ func bot_answer(id: int, f: Dictionary) -> Variant:
 			for w: String in Doodle.LIB: if w in t: return Doodle.strokes(w, rng)
 			return Doodle.strokes("", rng)
 		"text": return L.p(data("phrases")[rng.randi() % 60])
-	var k: int = rng.randi() % f.o.size(); return (k + 1) % f.o.size() if k == f.get("own", -1) else k
+	var k: int = rng.randi() % f.o.size(); return (k + 1) % f.o.size() if k == f.get("mine", -1) else k
 func page() -> void:
 	if K.ph == "draw": var w := sheet(1300); title(w, L.t("Everybody draws", "Alle malen"), 64); title(w, L.t("Your sheet and your secret title are on your own device.", "Dein Blatt und dein geheimer Titel sind auf deinem eigenen Gerät."), 34, UI.BROWN); return
 	var v := sheet(1540, 88, 215); small_(v, L.t("A work by %s", "Ein Werk von %s") % Game.me.nm(K.by) + "   ·   %d / %d" % [K.c, K.of], 30); var r := UI.row(22); r.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(r)

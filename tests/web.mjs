@@ -13,6 +13,8 @@ export class Page {
   async key(code, ms = 80) { const k = { Space: [' ', 32], Enter: ['Enter', 13], KeyD: ['d', 68], KeyW: ['w', 87], KeyA: ['a', 65], KeyS: ['s', 83], ArrowDown: ['ArrowDown', 40], Escape: ['Escape', 27] }[code] || [code.slice(-1).toLowerCase(), code.charCodeAt(code.length - 1)];      // Digit6, KeyX …
     const o = { key: k[0], code, windowsVirtualKeyCode: k[1], nativeVirtualKeyCode: k[1] }; await cmd('Input.dispatchKeyEvent', { type: 'keyDown', ...o, text: k[0].length === 1 ? k[0] : code === 'Enter' ? '\r' : undefined }, this.s); await wait(ms); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', ...o }, this.s); await wait(60); }
   async click(x, y) { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) { await cmd('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }, this.s); await wait(60); } }
+  async drag(pts) { const m = (type, [x, y]) => cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 }, this.s); await m('mousePressed', pts[0]); for (const p of pts) { await m('mouseMoved', p); await wait(30); } await m('mouseReleased', pts.at(-1)); await wait(60); }
+  async text(t) { await cmd('Input.insertText', { text: t }, this.s); }
   async touch(type, pts) { await cmd('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }, this.s); }
   async fps() { return this.js('new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t>2000?r(Math.round(n/2)):requestAnimationFrame(f)};requestAnimationFrame(f)})'); }
   errs() { return logs[this.s] || []; }

@@ -1,13 +1,13 @@
 class_name Filter
 # Decides which cartridges fit the people in the lobby, and says why one does not.
-static var cat := {}             # id -> module.json
+static var cat := {}             # id -> module.json; "off": true hides a game without deleting it
 
 static func load_all() -> void:
 	cat.clear()
 	for n in DirAccess.get_directories_at("res://modules"):
 		if not FileAccess.file_exists("res://modules/%s/module.json" % n): continue
 		var x: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://modules/%s/module.json" % n))
-		if x is Dictionary: x["id"] = n; cat[n] = x
+		if x is Dictionary and not x.get("off", false): x["id"] = n; cat[n] = x
 
 static func check(m: Dictionary, seats: Array) -> Array:      # [] = fits, otherwise the reason in both languages
 	var n := seats.size()

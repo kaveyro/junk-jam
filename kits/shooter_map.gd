@@ -32,6 +32,9 @@ var oz := 0.0
 var top := PackedFloat32Array()      # floor height of every cell
 var und := PackedFloat32Array()      # underside of what hangs above it
 var cyi := PackedInt32Array()        # 0 or number of the cylinder that stands in this cell
+var bare := PackedFloat32Array()     # the same without round tiles and objects: bullets and eyes meet those as they are drawn (solid)
+var bund := PackedFloat32Array()
+var solid: TriangleMesh
 var cyl: Array[Vector4] = []         # x, z, radius, height
 var spring := PackedByteArray()
 var spawns := {"a": [], "b": [], "f": []}      # [position, direction]
@@ -144,6 +147,9 @@ func _load(m: Dictionary) -> void:
 	for y in h: for x in w:
 		var c: String = m.rows[y][x]; var t: Array = TILES[c]; var i := y * w + x
 		top[i] = t[0]; und[i] = t[1]; spring[i] = int(c == "^")
+		if t[3]: bare.append(0.0)
+		else: bare.append(t[0])
+		bund.append(t[1])
 		if t[3]: cyl.append(Vector4(ox + x + .5, oz + y + .5, .5, t[0])); cyi[i] = cyl.size(); top[i] = 0
 	for o in m.obj:
 		var at := Vector3(ox + o[1] + .5, 0, oz + o[2] + .5); var f: float = o[3] * TAU / 8
@@ -161,6 +167,7 @@ func _load(m: Dictionary) -> void:
 	zones.sort_custom(func(p: Array, q: Array) -> bool: return p[2].get_area() < q[2].get_area())
 	for p in m.path: path.append(Vector3(ox + p[0] + .5, _stand(p[0], p[1]), oz + p[1] + .5))
 	for i in range(1, path.size()): path_len += path[i].distance_to(path[i - 1])
+	var f := SLook.things(self); if f: solid = TriangleMesh.new(); solid.create_from_faces(f)
 
 func _stand(x: int, y: int) -> float: return top[y * w + x]
 func cell(p: Vector3) -> int:
@@ -236,6 +243,16 @@ func inside(p: Vector3, tall := 1.0) -> bool:            # is this point in some
 
 # ------------------------------------------------------------ rays
 func ray(o: Vector3, dir: Vector3, maxd: float) -> float:     # distance to the first solid thing, maxd if there is none; rn and rc tell more
+	var t := _grid(o, dir, maxd, bare, bund, false)
+	if solid:
+		var q := solid.intersect_ray(o, dir)
+		if q:
+			var l: float = (q.position - o).dot(dir)
+			if l >= 0 and l < t: t = l; rn = q.normal if q.normal.dot(dir) < 0 else -q.normal; rc = maxi(0, cell(q.position))
+	return t
+func clear(a: Vector3, b: Vector3) -> bool: var q := b - a; var l := q.length(); return l < .05 or _grid(a, q / l, l, top, und, true) >= l - .01      # can somebody walk here? Objects count as plain blocks
+
+func _grid(o: Vector3, dir: Vector3, maxd: float, high: PackedFloat32Array, low: PackedFloat32Array, rough: bool) -> float:
 	rc = -1; rn = -dir
 	var x := floori(o.x - ox); var y := floori(o.z - oz)
 	var sx := 1 if dir.x > 0 else -1; var sy := 1 if dir.z > 0 else -1
@@ -249,17 +266,17 @@ func ray(o: Vector3, dir: Vector3, maxd: float) -> float:     # distance to the 
 			if o.y + dir.y * t < WALL and side: rc = 0; _side(side, sx, sy); return t
 			if side: return maxd
 		else:
-			var i := y * w + x; var a := top[i]; var y0 := o.y + dir.y * t; var y1 := o.y + dir.y * t1
+			var i := y * w + x; var a := high[i]; var y0 := o.y + dir.y * t; var y1 := o.y + dir.y * t1
 			if a > 0:
 				if y0 < a: rc = i; _side(side, sx, sy); return t
 				if y1 < a: rc = i; rn = Vector3.UP; return (a - o.y) / dir.y
 			if fl <= t1: rc = i; rn = Vector3.UP; return fl
-			var u := und[i]
+			var u := low[i]
 			if u < VOID:
 				if y0 > u and y0 < WALL: rc = i; _side(side, sx, sy); return t
 				if y0 <= u and y1 > u: rc = i; rn = Vector3.DOWN; return (u - o.y) / dir.y
 				if y0 >= WALL and y1 < WALL: rc = i; rn = Vector3.UP; return (WALL - o.y) / dir.y
-			if cyi[i]: var k := _cyl(cyl[cyi[i] - 1], o, dir, t1 + .001); if k >= 0 and k < maxd: rc = i; return k
+			if rough and cyi[i]: var k := _cyl(cyl[cyi[i] - 1], o, dir, t1 + .001); if k >= 0 and k < maxd: rc = i; return k
 		if t1 >= maxd: break
 		t = t1
 		if tx < tz: x += sx; tx += ix; side = 1

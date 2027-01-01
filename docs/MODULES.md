@@ -15,7 +15,7 @@ what you build (`modules/spin`, `modules/tails`, `modules/hotpack`, `modules/cru
  "genre":"arena|sport|race|fight|quick|brain|draw|bluff|shooter", "color":"#hex", "seats":[2,8], "need":"", "teams":"two", "length":"short|mid|large", "secs":75,
  "music":"play|tense|think", "cross":["moon","ice","dark","turbo","giant","tiny"]}
 ```
-`btn` lists stick first and then only the buttons really used (max 3 buttons: A, B, C). `need`: "" = any device, "secret" = players type/draw/see something others must not see
+`btn` lists stick first and then only the buttons really used (max 3 buttons: A, B, C; with `"keys":"brawl"` five: jump, light, heavy, dodge, throw = `p.hit[0..4]`, see core/devices.gd). `need`: "" = any device, "secret" = players type/draw/see something others must not see
 (phone or own screen), "mouse" = mouse + keyboard and own screen. `teams` only for two-team games. `length` large gives double coins. `secs` = time limit.
 `cross` = crossings that make sense: they only turn `kn("grav")`, `kn("fric")`, `kn("speed")`, `kn("size")`, `knob.has("dark")`. Only list those you honour.
 All texts exist in English and German. German: natural, with real ä ö ü ß, informal "du/ihr". Text in code: `L.t("en","de")`, `L.p([en, de])`; `fx("say", [["en","de"], color])`.

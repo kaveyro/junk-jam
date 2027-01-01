@@ -32,7 +32,7 @@ static func at_station(t: int, p: Vector3, f: float) -> Array:
 	for s in stations(t): var d: float = Vector2(s[2].x - q.x, s[2].z - q.z).length(); if d < bd: bd = d; best = s
 	return best
 func setup() -> void:
-	area = Rect2(-HX, -HZ, HX * 2, HZ * 2); solid(); var k := [0, 0]; var c := [0, 0]
+	area = Rect2(-HX, -HZ, HX * 2, HZ * 2); glide = true; solid(); var k := [0, 0]; var c := [0, 0]
 	for i in ids: c[team[i]] += 1
 	for t in 2: worth_[t] = pow(maxf(1.0, float(c[1 - t]) / maxf(1, c[t])), .75)          # fewer cooks, better tips
 	for i in ids: var t: int = team[i]; add_pl(i, Vector3((-1 if t == 0 else 1) * (4.5 + (k[t] % 2) * 3), 0, -1.2 + floorf(k[t] / 2.0) * 2.4)); k[t] += 1; hold[i] = 0

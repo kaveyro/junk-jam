@@ -6,21 +6,25 @@ var jelly: Node3D
 var wob := 0.0
 const PUD := 1.7                    # the pudding in the middle throws everybody back
 func setup() -> void:
-	r = 10.0 + ids.size() * .6; fence = false; circle_spawn(r * .65); S = {"r": r, "s": pts}; pack()
+	r = 15.0 + ids.size() * .8; fence = false; circle_spawn(r * .55); S = {"r": r, "s": pts}; pack()
 	for i in ids: pts[i] = 0
 func floor_at(p: Vector3) -> float: return 0.0 if Vector2(p.x, p.z).length() < r + .3 else -INF
 func tick(dt: float) -> void:
-	r = maxf(4.8 + ids.size() * .3, r - dt * .1 * kn("speed"))
+	if time > 14: r = maxf(8.0 + ids.size() * .45, r - dt * .11 * kn("speed"))
 	for i in ids:
 		var o: Dictionary = pl[i]
 		if o.on:
 			drive(i, pad(i), dt, 11, 27, 3.0)
+			var rim: Vector3 = o.p * Vector3(1, 0, 1); var far := rim.length()
+			if far > r - 2.0 and far < r + .2 and not o.air and time - o.get("byt", -9.0) > 1.1:      # the raised rim holds everybody who was not pushed
+				rim /= far; var go_ := o.v.dot(rim) as float
+				if go_ > 0: o.v -= rim * go_ * minf(1, dt * lerpf(3, 16, (far - r + 2.0) / 2.0))
 			var q: Vector3 = o.p * Vector3(1, 0, 1); if q.length() < PUD + .9 and o.p.y < 2.2: q = q.normalized() if q.length() > .05 else Vector3.RIGHT; o.p = Vector3(q.x * (PUD + .9), o.p.y, q.z * (PUD + .9)); o.v = q * maxf(11, o.v.length() * 1.1) + Vector3.UP * 4; o.stun = .25; fx("jelly", []); snd("boost", 1.6)
 			if o.p.y < -8:
 				o.on = false; o.cd = 1.4; pts[i] -= 1; snd("splash"); fx("burst", [o.p, Game.me.color(i), 26]); fx("shake", [.35]); fx("at", [Vector3(o.p.x, 0, o.p.z).limit_length(r), "-1", Game.me.color(i).lightened(.3)])
 				if o.has("by") and time - o.byt < 4: pts[o.by] += 2; snd("coin"); fx("at", [pl[o.by].p, "+2", UI.GOLD])
 		else:
-			o.cd -= dt; if o.cd <= 0: var a := rng.randf() * TAU; o.on = true; o.p = Vector3(cos(a), 0, sin(a)) * r * .45 + Vector3.UP * 5; o.v = Vector3.ZERO; o.safe = 1.0; o.f = a; o.erase("by")
+			o.cd -= dt; if o.cd <= 0: var a := rng.randf() * TAU; o.on = true; o.p = Vector3(cos(a), 0, sin(a)) * r * .5 + Vector3.UP * 5; o.v = Vector3.ZERO; o.safe = 1.0; o.f = a; o.erase("by")
 	crash(1.75 + time * .008); S.r = r; S.s = pts; pack()
 func rank() -> Array: return rank_by(func(i: int) -> int: return pts[i])
 func chip(id: int) -> String: return str(S.get("s", {}).get(id, 0))

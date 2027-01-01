@@ -4,7 +4,7 @@ English · [Deutsch](README.de.md)
 
 ![Junk Jam](docs/pics/title.jpg)
 
-A party game for 2 to 8 players. In an attic, the junk comes to life and plays against each other: teapots, alarm clocks, cacti and socks with googly eyes. 92 minigames and four boards, in English and German.
+A party game for 2 to 8 players. In an attic, the junk comes to life and plays against each other: teapots, alarm clocks, cacti and socks with googly eyes. 84 minigames and four boards, in English and German.
 
 ### [▶ Play in your browser](https://junk-jam.zekit.workers.dev)
 

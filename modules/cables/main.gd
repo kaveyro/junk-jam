@@ -21,7 +21,7 @@ func setup() -> void:
 	new_round(); S = {"r": wipe, "s": pts, "g": {}, "v": vac}; pack()
 func new_round() -> void:
 	rnd += 1; wipe += 1; occ.fill(0); tickn = 0; pause = 1.3; vac = null; vt = 7.0
-	for i in ids: var a := rng.randf() * TAU; var o := add_pl(i, Vector3(rng.randf_range(-.75, .75) * area.size.x / 2, 0, rng.randf_range(-.7, .7) * area.size.y / 2)); o.f = atan2(-o.p.x + sin(a) * 4, -o.p.z + cos(a) * 4); o["gap"] = rng.randf_range(1, 3); o["boost"] = 1.0
+	for i in ids: var a := rng.randf() * TAU; var o := add_pl(i, Vector3(rng.randf_range(-.75, .75) * area.size.x / 2, 0, rng.randf_range(-.7, .7) * area.size.y / 2)); o.f = atan2(-o.p.x + sin(a) * 4, -o.p.z + cos(a) * 4); o["boost"] = 1.0
 func cell(p: Vector3) -> int: var x := int((p.x - area.position.x) / CELL); var y := int((p.z - area.position.y) / CELL); return y * gw + x if x >= 0 and y >= 0 and x < gw and y < gh else -1
 func blocked(p: Vector3, id: int, me_ago := 14) -> bool:
 	var c := cell(p); var v := 100000000 if c < 0 else occ[c]
@@ -35,8 +35,7 @@ func tick(dt: float) -> void:
 		for i in alive():
 			var o: Dictionary = pl[i]; var p := pad(i); var boost: bool = p.down(0) and o.boost > 0; o.boost = clampf(o.boost + (-dt if boost else dt * .18), 0, 1)
 			if p.move.length() > .3: o.f = rotate_toward(o.f, atan2(p.move.x, p.move.y), 3.9 * dt * kn("speed") / sqrt(kn("size")))
-			var d := Vector3(sin(o.f), 0, cos(o.f)); o.v = d * (9.5 if boost else 5.6) * fast * kn("speed"); o.p += o.v * dt; o.gap -= dt
-			if o.gap < -.28: o.gap = rng.randf_range(1.6, 3.4)
+			var d := Vector3(sin(o.f), 0, cos(o.f)); o.v = d * (9.5 if boost else 5.6) * fast * kn("speed"); o.p += o.v * dt
 			if vac != null and vac.distance_to(o.p) < 1.3: fx("wave", [vac, 14.0, UI.CREAM]); fx("say", [["Slurp! All tidy.", "Schlürf! Aufgeräumt."], Game.me.color(i)]); snd("whoosh", .6); vac = null; vt = 11.0; occ.fill(0); wipe += 1
 			var r := .16 * kn("size"); var dead := false
 			for s: float in [-.8, 0, .8]: if blocked(o.p + d.rotated(Vector3.UP, s) * (r + .22), i): dead = true
@@ -44,8 +43,8 @@ func tick(dt: float) -> void:
 				o.on = false; fx("boom", [o.p + Vector3.UP * .4, 1.4]); fx("burst", [o.p + Vector3.UP * .5, UI.GOLD, 16]); fx("shake", [.35]); snd("buzz")
 				for e in alive(): pts[e] += 1; fx("at", [pl[e].p, "+1", Game.me.color(e).lightened(.4)])
 				continue
-			if o.gap > 0: for y in range(-1, 2): for x in range(-1, 2): var c := cell(o.p + Vector3(x, 0, y) * r); if c >= 0: occ[c] = i * 100000 + tickn
-			g[i] = o.gap > 0
+			for y in range(-1, 2): for x in range(-1, 2): var c := cell(o.p + Vector3(x, 0, y) * r); if c >= 0: occ[c] = i * 100000 + tickn
+			g[i] = true
 		if alive().size() <= 1: pause = 1.5; for e in alive(): fx("say", [Game.me.nm(e) + "!", Game.me.color(e)]); snd("win")
 	S = {"r": wipe, "s": pts, "g": g, "v": vac}; pack()
 func rank() -> Array: return rank_by(func(i: int) -> int: return pts[i])

@@ -33,8 +33,7 @@ static func mesh(m: SMap, outside := true) -> ArrayMesh:
 			"1", "2", "3", "4": for k in int(c): _book(b, s - Vector3(1, 0, 1) * .05 * f(r, k), p + Vector3(0, k * .5 + .25, 0), Color(pal[(r + k * 3) % pal.size()]), h(r, k) % 2 == 0)
 			"c": b.box(Vector3(s.x - .04, 1.0, s.z - .04), p + Vector3.UP * .5, Color("#b0946e").darkened(f(r, 1) * .12), 2, .04)
 			"C": var a := .95 + .15 * f(r, 2); b.box(Vector3(s.x - .02, a, s.z - .02), p + Vector3.UP * a / 2, Color("#a5805a"), 2, .04); b.box(Vector3(s.x - .12, 2.0 - a, s.z - .08), p + Vector3.UP * (a + (2.0 - a) / 2), Color("#b8946a"), 2, .04, Vector3(0, (f(r, 3) - .5) * .06, 0))
-			"o": var cc := Color(pal[r % pal.size()]).lightened(.1); b.cyl(.5, .5, .14, p + Vector3.UP * .07, Color("#c9a26c"), 1, 18); b.cyl(.5, .5, .14, p + Vector3.UP * .93, Color("#c9a26c"), 1, 18); b.cyl(.41, .41, .74, p + Vector3.UP * .5, cc, 3, 18)
-			"O": _tin(b, p, .5, 2.5, Color(pal[r % pal.size()]))
+			"o", "O": _round(b, c, p, Color(pal[r % pal.size()]))
 			"^": b.cyl(.42, .46, .1, p + Vector3.UP * .05, Color("#5d5a66"), 7, 18); b.ring(.3, .035, p + Vector3.UP * .16, Color("#d9dde4"), 7); b.ring(.3, .035, p + Vector3.UP * .24, Color("#d9dde4"), 7); b.cyl(.42, .42, .08, p + Vector3.UP * .33, Color("#ffcf3a"), 10, 18)
 	for q in m.d.obj: if SMap.PROPS.has(q[0]): _prop(b, m, q)
 	if m.path.size() > 1:                 # chalk track
@@ -50,6 +49,16 @@ static func _book(b: SBake, s: Vector3, p: Vector3, c: Color, along: bool) -> vo
 	if along: b.box(Vector3(s.x, .46, .07), p + Vector3(0, 0, s.z / 2 - .035), c, 0, .02)
 	else: b.box(Vector3(.07, .46, s.z), p + Vector3(s.x / 2 - .035, 0, 0), c, 0, .02)
 
+static func things(m: SMap) -> PackedVector3Array:       # triangles of everything that is not a plain block, for bullets
+	var b := SBake.new()
+	for y in m.h: for x in m.w: if m.d.rows[y][x] in ["o", "O"]: _round(b, m.d.rows[y][x], Vector3(m.ox + x + .5, 0, m.oz + y + .5), Color.WHITE)
+	for q in m.d.obj: if SMap.PROPS.has(q[0]): _prop(b, m, q)
+	var f := PackedVector3Array(); f.resize(b.I.size())
+	for i in b.I.size(): f[i] = b.V[b.I[i]]
+	return f
+static func _round(b: SBake, c: String, p: Vector3, col: Color) -> void:
+	if c == "O": _tin(b, p, .5, 2.5, col); return
+	b.cyl(.5, .5, .14, p + Vector3.UP * .07, Color("#c9a26c"), 1, 18); b.cyl(.5, .5, .14, p + Vector3.UP * .93, Color("#c9a26c"), 1, 18); b.cyl(.41, .41, .74, p + Vector3.UP * .5, col.lightened(.1), 3, 18)
 static func _tin(b: SBake, p: Vector3, r: float, tall: float, c: Color) -> void:
 	b.cyl(r, r, .12, p + Vector3.UP * .06, Color("#a9adb5"), 7, 20); b.cyl(r * .97, r * .97, tall - .2, p + Vector3.UP * tall / 2, c, 11, 20); b.cyl(r, r, .12, p + Vector3.UP * (tall - .06), Color("#a9adb5"), 7, 20); b.cyl(r * .85, r * .85, .02, p + Vector3.UP * (tall + .005), Color("#c3c7cf"), 7, 20)
 
@@ -68,7 +77,7 @@ static func _wall(b: SBake, t: Dictionary, s: Vector3, p: Vector3, r: int) -> vo
 			"carton":
 				var hh := 1.9 + .5 * f(r, k, 3); b.box(size.call(q, hh), pos + Vector3.UP * hh / 2, Color("#a5805a").darkened(.1 * f(r, k, 4)), 2, .05); b.box(size.call(q - .06, 4.1 - hh, .04), pos + Vector3.UP * (hh + (4.1 - hh) / 2), Color("#b8946a").darkened(.12 * f(r, k, 5)), 2, .05)
 			"hedge":
-				var c := Color("#86a85c").darkened(.12 * f(r, k, 6)); b.box(size.call(q, 3.9, .06), pos + Vector3.UP * 1.95, c, 13, .3); b.box(size.call(q + .02, .5, -.02), pos + Vector3.UP * .25, Color(t.wood).darkened(.3), 1, .04)
+				var c := Color("#86a85c").darkened(.12 * f(r, k, 6)); b.box(size.call(q + .1, 3.9, .02), pos + Vector3.UP * 1.95, c, 13, .1); b.box(size.call(q + .02, .5, -.02), pos + Vector3.UP * .25, Color(t.wood).darkened(.3), 1, .04)
 				for x in 3: b.ball(.52, pos + (Vector3((x - 1) * q / 3, 0, 0) if long else Vector3(0, 0, (x - 1) * q / 3)) + Vector3.UP * (3.75 + .25 * f(r, k, x + 7)), c.lightened(.06 * x), 13, Vector3(1.1, .7, .9) if long else Vector3(.9, .7, 1.1), Vector3.ZERO, 10)
 			"planks", "brick":
 				b.box(size.call(q, 4.0), pos + Vector3.UP * 2, Color(t.wood).darkened(.1 * f(r, k, 6)) if kind == "planks" else Color("#ad8f7a"), 1 if kind == "planks" else 9, .03); b.box(size.call(q + .04, .16, -.08), pos + Vector3.UP * 4.02, Color(t.trim).darkened(.25), 0, .04); b.box(size.call(q + .02, .3, -.06), pos + Vector3.UP * .15, Color(t.wood).darkened(.35), 1, .04)
@@ -80,7 +89,8 @@ static func _wall(b: SBake, t: Dictionary, s: Vector3, p: Vector3, r: int) -> vo
 					var c := maxi(1, roundi(q / 1.5)); var wd := q / c; var hh := 3.9 + .8 * f(r, k, x + 70); var cc := Color(pal[h(r, k, x + 80) % pal.size()]); var pp := pos + (Vector3(-q / 2 + wd * (x + .5), 0, 0) if long else Vector3(0, 0, -q / 2 + wd * (x + .5)))
 					b.box(size.call(wd - .02, hh), pp + Vector3.UP * hh / 2, cc, 0, .04); b.box(size.call(wd * .72, 1.1, -.03), pp + Vector3.UP * (hh * .62), cc.lightened(.45), 0, .02); b.box(size.call(wd * .5, .35, -.05), pp + Vector3.UP * (hh * .3), cc.darkened(.3), 0, .02); x += 1
 			"tins":
-				var c := maxi(1, roundi(q)); b.box(size.call(q, 3.9, .3), pos + Vector3.UP * 1.95, Color(t.wood).darkened(.15), 1, .02)
+				var c := maxi(1, roundi(q)); b.box(size.call(q, 3.9, .14), pos + Vector3.UP * 1.95, Color(t.wood).darkened(.15), 1, .02)
+				for e: float in [-1.0, 1.0]: b.box(size.call(.16, 4.05, -.01), pos + (Vector3((q / 2 - .08) * e, 0, 0) if long else Vector3(0, 0, (q / 2 - .08) * e)) + Vector3.UP * 2.02, Color(t.wood).darkened(.1), 1, .02)      # posts: the corner is where bullets stop
 				for x in c: for z in maxi(1, roundi(d)): var u := -q / 2 + (x + .5) * q / c; var vv := -d / 2 + z + .5; var pp := pos + (Vector3(u, 0, vv) if long else Vector3(vv, 0, u)); var rr := minf(q / c, 1.0) * .5; var hh := 1.7 + .5 * f(r, x, 5); _tin(b, pp, rr, hh, Color(pal[h(r, k, x + 9) % pal.size()])); _tin(b, pp + Vector3.UP * hh, rr * .98, 4.1 - hh, Color(pal[h(r, k, x + 19) % pal.size()]))
 
 static func _around(b: SBake, m: SMap, t: Dictionary) -> void:       # what stands behind the walls: huge things of the room

@@ -35,11 +35,11 @@ func go(t: Node, a: Dictionary) -> void:
 			g.step(1.0 / 60); k += 1
 			if k % 5: continue
 			match r.randi() % 8:
-				0, 1: g._net_msg(2, ["pad", {s.id: [Vector2.from_angle(r.randf() * TAU), Vector2.from_angle(r.randf() * TAU), r.randi() % 8, r.randi() % 250, r.randi() % 250, r.randi() % 250, junk() if r.randf() < .5 else [junk(), junk(), junk()]]}])
+				0, 1: g._net_msg(2, ["pad", {s.id: [Vector2.from_angle(r.randf() * TAU), Vector2.from_angle(r.randf() * TAU), r.randi() % 32, r.randi() % 250, r.randi() % 250, r.randi() % 250, r.randi() % 250, r.randi() % 250, junk() if r.randf() < .5 else [junk(), junk(), junk()]]}])
 				2: g._net_msg(2, ["pad", {s.id: junk(), 99: junk(), "x": 3}])
 				3: if g.forms.has(s.id): g._net_msg(2, ["ans", s.id, g.forms[s.id].uid, junk()])
 				4: g._net_msg(2, [["ans", "pad", "look", "color", "drop", "walk", "k", "seats", "flow", "name"].pick_random(), junk(), junk(), junk()])
-				5: g.phone_says(77, {"m": [r.randf_range(-1, 1), r.randf_range(-1, 1)], "h": float(r.randi() % 8), "c": [float(r.randi() % 250), 3.0, float(r.randi() % 250)]})
+				5: g.phone_says(77, {"m": [r.randf_range(-1, 1), r.randf_range(-1, 1)], "h": float(r.randi() % 32), "c": [float(r.randi() % 250), 3.0, float(r.randi() % 250), float(r.randi() % 250), 7.0].slice(0, [3, 5, 4][r.randi() % 3])})
 				6: g.phone_says(77, {"m": junk(), "h": junk(), "c": junk(), "u": junk(), "a": junk()})
 				7: if g.mine.has(p.id): g.phone_says(77, {"u": float(g.mine[p.id].uid), "a": junk()})
 		var fine: bool = g.flow.phase == "result"; print(("ok   " if fine else "FAIL ") + id, "" if fine else " stuck in " + str(g.flow.phase)); if not fine: bad += 1

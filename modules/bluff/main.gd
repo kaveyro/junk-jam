@@ -30,7 +30,7 @@ func next(s: String) -> void:
 			var f := shuffled(qs[cur].f)
 			while opt.size() < 4 and f: var x: Array = f.pop_back(); if not opt.any(func(o: Array) -> bool: return same(x[0], o[0]) or same(x[1], o[0])): opt.append([x, [-1]])
 			opt = shuffled(opt); K["o"] = opt.map(func(o: Array) -> Array: return o[0]); K["res"] = []; quip("truth")
-			for i in ids: var own := opt.map(func(o: Array) -> bool: return i in o[1]).find(true); ask(i, {"t": "choice", "q": qs[cur].q, "o": opt.map(func(o: Array) -> Array: return [o[0][0] + (" (yours)" if i in o[1] else ""), o[0][1] + (" (deine)" if i in o[1] else "")]), "own": own})
+			for i in ids: var own := opt.map(func(o: Array) -> bool: return i in o[1]).find(true); ask(i, {"t": "choice", "q": qs[cur].q, "o": opt.map(func(o: Array) -> Array: return [o[0][0] + (" (yours)" if i in o[1] else ""), o[0][1] + (" (deine)" if i in o[1] else "")]), "mine": own})
 			begin("vote", 32)
 		"vote":
 			var best := 0; var most := 0; var good := []
@@ -46,7 +46,7 @@ func next(s: String) -> void:
 			var t := 1.0 + n * STEP; begin("show", t + 5.5, false, t + .5)
 func bot_answer(id: int, f: Dictionary) -> Variant:
 	if f.t == "text": var x: Array = qs[cur].f[(id + cur) % qs[cur].f.size()]; return L.p(x)
-	var c := range(f.o.size()).filter(func(k: int) -> bool: return k != f.own); var t := opt.map(func(o: Array) -> bool: return o[1].is_empty()).find(true); return t if rng.randf() < .3 else c[rng.randi() % c.size()]
+	var c := range(f.o.size()).filter(func(k: int) -> bool: return k != f.mine); var t := opt.map(func(o: Array) -> bool: return o[1].is_empty()).find(true); return t if rng.randf() < .3 else c[rng.randi() % c.size()]
 func page() -> void:
 	var v := sheet(1520); small_(v, L.t("Fact %d of %d", "Tatsache %d von %d") % [K.c, K.of]); title(v, L.p(K.q))
 	if K.ph == "lie": title(v, L.t("Everyone is inventing an answer that sounds true.", "Alle erfinden gerade eine Antwort, die echt klingt."), 32, UI.ORANGE); return

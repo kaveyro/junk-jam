@@ -8,15 +8,17 @@ var rt := 0.0                # time in this round
 var pause := 0.0
 var arm: Array = []
 func setup() -> void:
-	fence = false; circle_spawn(4.2); for i in ids: pts[i] = 0
+	fence = false; circle_spawn(4.2); aim_arms(); for i in ids: pts[i] = 0
 	S = {"a": [a1, a2], "s": pts}; pack()
+func aim_arms() -> void:                 # both ends of both arms start in a gap between two players
+	var n := ids.size(); a1 = .4 + TAU * (rng.randi() % n + (.5 if n % 2 == 0 else .25)) / n; a2 = a1 + PI
 func floor_at(p: Vector3) -> float: return 0.0 if Vector2(p.x, p.z).length() < R else -INF
-func pace() -> float: return (.0 if rt < 1.3 else 1.15 + rt * .055 + time * .006) * kn("speed")
+func pace() -> float: return (1.15 + rt * .055 + time * .006) * smoothstep(1.4, 5.0, rt) * kn("speed")
 func tick(dt: float) -> void:
 	rt += dt; var sp := pace()
 	if pause > 0:
 		pause -= dt; sp *= .4
-		if pause <= 0: rnd += 1; rt = 0.0; circle_spawn(4.2); a1 = rng.randf() * TAU; a2 = a1 + PI; fx("say", [["Round %d" % rnd, "Runde %d" % rnd]]); snd("whistle")
+		if pause <= 0: rnd += 1; rt = 0.0; circle_spawn(4.2); aim_arms(); fx("say", [["Round %d" % rnd, "Runde %d" % rnd]]); snd("whistle")
 	a1 += sp * dt; a2 -= sp * .62 * dt * signf(sin(time * .22) + .55)
 	for i in alive():
 		var o: Dictionary = pl[i]; walk(i, pad(i), dt, 5.8, 55, 10.5)

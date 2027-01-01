@@ -1,8 +1,8 @@
-# Alle 92 Spiele
+# Alle 84 Spiele
 
 Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder einen eigenen Bildschirm, weil etwas geheim ist oder getippt wird. „Eigener Bildschirm“ heißt: Maus und Tastatur, nur online.
 
-## Arena (26)
+## Arena (23)
 
 | Spiel | Englisch | Worum es geht | Spieler | Hinweis | Ordner |
 |---|---|---|---|---|---|
@@ -15,14 +15,12 @@ Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder 
 | **Buntwäsche** | Mixed Laundry | Ihr seid Wäsche. Fangt Seifenblasen, goldene zählen 3, und lasst euch nicht vom Amboss plätten. | 2–8 |  | `drum` |
 | **Wannenangler** | Tub Anglers | Wirf nach den Schatten, warte auf den großen Platscher und kurbel dann wie wild. Das Goldgebiss zählt am meisten. Den Piranha schnell weiterwerfen! | 2–8 |  | `fish` |
 | **Heiße Ware** | Hot Package | Berühre jemanden, um das tickende Paket loszuwerden. Wer am seltensten hochgeht, gewinnt. | 3–8 |  | `hotpack` |
-| **Kissenkönig** | Cushy Job | Wer auf dem Kissen sitzt, trägt die Krone und sammelt Punkte. Das Kissen hat eigene Pläne, das Bügeleisen auch. | 2–8 |  | `king` |
 | **Overkokelt** | Overcrooked | Zwei Küchen, ein Chaos: holen, schneiden, braten, servieren. Jeder fertige Teller kleckert den anderen Fett in die Küche. | 2–8 |  | `kitchen` |
 | **Liga der Leggings** | League of Leggings | Rück mit deinen Blechsoldaten vor, steig auf und zerleg die Spieluhr der anderen. Zähmt ihr die Riesenwollmaus, marschiert sie mit. | 2–8 |  | `lane` |
 | **Frisch gestrichen** | Fresh Coat | Lauf den Boden bunt. Die eigene Farbe ist schnell, fremde klebt. Wer am meisten Boden hat, gewinnt. | 2–8 |  | `paint` |
 | **Pfannkuchenpanik** | Pancake Panic | Fang Pfannkuchen mit dem Kopf und bring den Stapel zu deinem Teller. Hohe Stapel zählen mehr und wackeln mehr. | 2–8 |  | `pancake` |
 | **Fotofinish** | Photo Finish | Sei im Bild, wenn es blitzt. Wer der Mitte am nächsten steht, zählt doppelt. | 2–8 |  | `photo` |
 | **Tilt!** | Tilt! | Du bist die Kugel. Triff die Deckel, die in deiner Farbe leuchten, und fall nicht in den Abfluss. Jeder bedient auch einen Flipper. | 2–8 |  | `pinball` |
-| **Badematten-Ahoi** | Bath Mat Regatta | Alle auf einem Floß, und es kippt wirklich. Schnapp dir Schätze und sei an Bord, wenn die Trockenprobe klingelt. | 2–8 |  | `raft` |
 | **Dosenkuriere** | Tin Can Couriers | Flieg deine Dosenrakete, angle Krempel mit dem Seil und setz ihn auf deinem Landeplatz ab. Schweres bringt mehr. | 2–8 |  | `rocket` |
 | **Schlürfr.oi** | Slurpr.oi | Friss Wollmäuse, dann wächst dein Kabel. Fahr nicht in fremde Kabel! Wer in deins fährt, schenkt dir 5 Punkte. | 2–8 |  | `snake` |
 | **Marshmallow-Schlacht** | Mallow Mayhem | Marshmallow-Schlacht im Gefrierfach. Nach drei Treffern bist du selbst einer, und dann gehen die anderen mit dir kegeln. | 2–8 |  | `snow` |
@@ -30,27 +28,7 @@ Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder 
 | **Guten Tail Tag** | Guten Tail Tag | Klau anderen die Socke vom Gürtel und lauf. Jede Sekunde mit Socke zählt. | 3–8 |  | `tails` |
 | **Gummibande** | Rubber Band Gang | Alle hängen am Gummi, die Pizza bröckelt. Wer über dem Rand baumelt, zieht die Nachbarn mit. Wer bleibt übrig? | 2–8 |  | `tug` |
 | **Staubsauger-Alarm** | Dust to Dust | Einer reitet den Saugroboter und verschluckt die anderen. Die sammeln Krümel und treten ihm Socken ins Maul. Jeder ist mal dran. | 2–8 |  | `vacuum` |
-| **Im Porzellanladen** | China Shop | Du bist die Abrissbirne. Alles, was nach deinem Treffer zerbricht, ist dein Punkt, Gold zählt 5. | 2–8 |  | `wreck` |
 | **Eingewickelt** | All Wrapped Up | Du ziehst einen Faden hinter dir her. Schließ eine Schlinge, und alles darin gehört dir: Knöpfe, Motten, sogar die anderen. Mit einem Sprint kappst du fremde Fäden. | 2–8 |  | `yarn` |
-
-## Quiz und Knobeln (14)
-
-| Spiel | Englisch | Worum es geht | Spieler | Hinweis | Ordner |
-|---|---|---|---|---|---|
-| **Über den Daumen** | Ballpark | Schätze die Zahl. Wer am nächsten dran ist, bekommt am meisten. | 2–8 | Handy | `ballpark` |
-| **Codegnome** | Codegnomes | Ein Boss pro Team kennt eure Wörter. Ein Hinweis, eine Zahl, und das Team muss sie finden. Nur nicht die Bombe! | 4–8 | Handy | `codes` |
-| **Kopfsache** | Head Count | Gerümpel rennt vorbei. Zähl, wonach gefragt ist, und drück den Stick zur richtigen Zahl. | 2–8 |  | `crowd` |
-| **Hütchenspiel** | Cup Hustle | Lass den Becher mit der Kugel nicht aus den Augen. Dann drück den Stick zu ihm, schnell und heimlich. | 2–8 |  | `cups` |
-| **Herdentrieb** | Follow the Flock | Sag nicht, was du denkst. Sag, was die meisten sagen. Wer ganz allein steht, bekommt das schwarze Schaf. | 3–8 |  | `herd` |
-| **Fingerzeig** | Finger Pointing | Wer würde am ehesten? Alle zeigen gleichzeitig. Die Mehrheit bekommt Punkte. | 3–8 |  | `likely` |
-| **Perfekter Matsch** | Perfect Mess | Merk dir die Bilder. Wird eins gerufen, stell dich drauf. Alles andere fällt. | 2–8 |  | `match` |
-| **Schön der Reihe nach** | All in a Row | Vier Dinge. Wähle sie mit dem Stick in der richtigen Reihenfolge, das Kleinste zuerst. Schnell und fehlerfrei bringt am meisten. | 2–8 |  | `order` |
-| **Pärchenpanik** | Pair Panic | Renn über die Karten und dreh zwei gleiche um. Das Paar bekommt, wer die zweite umdreht, auch wenn ein anderer die erste fand! | 2–8 |  | `pairs` |
-| **Quiplatsch** | Quipsplash | Zwei Antworten auf denselben Quatsch. Alle anderen wählen die lustigere. | 3–8 | Handy | `punch` |
-| **Nachmacher** | Copycat Console | Merk dir die vier Lampen und mach sie mit dem Stick nach. Vorsicht: Die Konsole ändert gern die Regeln. | 2–8 |  | `simon` |
-| **Stadt, Land, Stuss** | Scattergorillas | Ein Buchstabe, vier Kategorien. Jedes Wort muss damit anfangen. Ein Wort, das sonst keiner hat, zählt doppelt. | 2–8 | Handy | `stop` |
-| **Hirnsausen** | Brain Rush | Acht Fragen, vier Antworten. Richtig ist gut, richtig und schnell ist besser. | 2–8 |  | `trivia` |
-| **Wellenlänglich** | Wave Lentils | Einer kennt die geheime Stelle auf der Skala und gibt einen Tipp. Alle anderen drehen ihren Zeiger dorthin. | 2–8 | Handy | `wave` |
 
 ## Rennen (11)
 
@@ -59,7 +37,7 @@ Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder 
 | **Rempelernte** | Bumper Crop | Autoscooter auf einer Platte, die immer kleiner wird. Schubs sie runter. | 2–8 |  | `bumper` |
 | **Übergekocht** | Boil Over | Die Milch kocht über. Klettert! Wer zuerst oben ist, gewinnt. Dreimal reinfallen und du bist raus. | 2–8 |  | `climb` |
 | **Moving Autsch** | Moving Ouch | Zwei Träger, ein Sofa, enge Türen. Jede Lieferung bringt beiden 5 Punkte, Münzen gehören dir allein. | 2–8 |  | `couch` |
-| **Reinfall Guys** | Fail Guys | Stolper durch den Hindernislauf. Wer zuerst im Ziel ist, gewinnt. | 2–8 |  | `dash` |
+| **Reinfall Guys** | Fail Guys | Drei Runden, ein großes Feld, eine Krone. Renn, spring, hechte und halt dich fest. | 2–8 |  | `dash` |
 | **Reinfall Guys: Fusseljagd** | Fail Guys: Fluff Run | Ein Hindernislauf, und hinter euch kommt etwas Hungriges. Nicht verschlucken lassen. | 2–8 |  | `flood` |
 | **Eiertaxi** | Egg Taxi | Fahr deine Eier über die verknitterte Decke. Jedes Ei im Ziel bringt 3 Punkte, früh da sein hilft auch. | 2–8 |  | `hill` |
 | **Marinara Kart** | Marinara Kart | Drei Runden über die Arbeitsplatte. In den Dosen steckt, was man nie werfen sollte. | 2–8 |  | `karts` |
@@ -68,19 +46,20 @@ Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder 
 | **Tipp Zeh** | Trip Toe | Nur ein Weg hält, und die Farbe verblasst wieder. Zuschauen, merken, zuerst drüben sein. | 2–8 |  | `tiptoe` |
 | **Ultimatives Huhnpferd** | Ultimate Kitchen Horse | Schnapp dir ein Teil, bau es in die Strecke und spring dann zur Fahne. Punkte gibt es nur, wenn es nicht alle schaffen! | 2–8 |  | `traps` |
 
-## Sport (9)
+## Quiz und Knobeln (10)
 
 | Spiel | Englisch | Worum es geht | Spieler | Hinweis | Ordner |
 |---|---|---|---|---|---|
-| **Ab in die Rinne** | Gutter Glory | Du BIST die Bowlingkugel. Spring über Hürden, bleib aus der Rinne und räum am Ende mehr Pins ab als die anderen. Goldene zählen doppelt. | 2–8 |  | `bowl` |
-| **Rocket Leck** | Rocket Leak | Fußball mit Autos. Der Ball ist größer als du. | 2–8 |  | `carball` |
-| **Kloßgewitter** | Dumpling Storm | Völkerball mit Klößen. Getroffen heißt raus. Wer einen fängt, holt einen Freund zurück. | 2–8 |  | `dodge` |
-| **Golf mit deinen Feinden** | Golf With Your Fiends | Drei verrückte Bahnen, alle putten gleichzeitig. Wer zuerst einlocht, kriegt die meisten Punkte. | 2–8 |  | `golf` |
-| **Für die Tonne** | Bin There, Dunked That | Wirf Papierkugeln in die Tonne. Weite Würfe zählen mehr. Die Tonne findet das nicht gut. | 2–8 |  | `hoops` |
-| **Rutschpartie** | Butterfingers | Du bist der Curlingstein. Zweimal rutschen, dann zählt nur der Ring, in dem du sitzt. | 2–8 |  | `puck` |
-| **Fiffi Street** | Fifi Street | Straßenfußball. Kein Schiri, kein Abseits, keine Gnade. Halten für einen harten Schuss. | 2–8 |  | `soccer` |
-| **Krempelturm** | Junk Tower | Bau den höchsten Turm auf deinem Wackeltisch. Am Ende bebt das Haus: Nur was dann noch steht, zählt. | 2–8 |  | `stack` |
-| **Leinenball** | Clothesline Volley | Volleyball über die Wäscheleine. Wird der Ball rot, schnell rüber damit, bevor er platzt! Fünf Punkte gewinnen. | 2–8 |  | `volley` |
+| **Codegnome** | Codegnomes | Ein Boss pro Team kennt eure Wörter. Ein Hinweis, eine Zahl, und das Team muss sie finden. Nur nicht die Bombe! | 4–8 | Handy | `codes` |
+| **Herdentrieb** | Follow the Flock | Sag nicht, was du denkst. Sag, was die meisten sagen. Wer ganz allein steht, bekommt das schwarze Schaf. | 3–8 |  | `herd` |
+| **Fingerzeig** | Finger Pointing | Wer würde am ehesten? Alle zeigen gleichzeitig. Die Mehrheit bekommt Punkte. | 3–8 |  | `likely` |
+| **Perfekter Matsch** | Perfect Mess | Merk dir die Bilder. Wird eins gerufen, stell dich drauf. Alles andere fällt. | 2–8 |  | `match` |
+| **Schön der Reihe nach** | All in a Row | Vier Dinge. Wähle sie mit dem Stick in der richtigen Reihenfolge, das Kleinste zuerst. Schnell und fehlerfrei bringt am meisten. | 2–8 |  | `order` |
+| **Pärchenpanik** | Pair Panic | Renn über die Karten und dreh zwei gleiche um. Das Paar bekommt, wer die zweite umdreht, auch wenn ein anderer die erste fand! | 2–8 |  | `pairs` |
+| **Quiplatsch** | Quipsplash | Zwei Antworten auf denselben Quatsch. Alle anderen wählen die lustigere. | 3–8 | Handy | `punch` |
+| **Stadt, Land, Stuss** | Scattergorillas | Ein Buchstabe, vier Kategorien. Jedes Wort muss damit anfangen. Ein Wort, das sonst keiner hat, zählt doppelt. | 2–8 | Handy | `stop` |
+| **Hirnsausen** | Brain Rush | Acht Fragen, vier Antworten. Richtig ist gut, richtig und schnell ist besser. | 2–8 |  | `trivia` |
+| **Wellenlänglich** | Wave Lentils | Einer kennt die geheime Stelle auf der Skala und gibt einen Tipp. Alle anderen drehen ihren Zeiger dorthin. | 2–8 | Handy | `wave` |
 
 ## Reaktion (8)
 
@@ -94,6 +73,19 @@ Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder 
 | **Haushaltshektik** | Chore Rush | Fünfzehn winzige Aufgaben hintereinander, immer schneller. Lesen, machen, weiter. Wer zuerst fertig ist, kriegt einen Extrapunkt. | 2–8 |  | `queue` |
 | **WattioWare** | WattioWare | Winzige Aufgaben, je vier Sekunden. Lesen, machen, weiter. | 2–8 |  | `surge` |
 | **Pappwand!** | Mind the Cardboard | Eine Pappwand kommt. Lauf zu einem Loch und mach dich passend. In jedes Loch passt nur einer! | 2–8 |  | `wall` |
+
+## Sport (8)
+
+| Spiel | Englisch | Worum es geht | Spieler | Hinweis | Ordner |
+|---|---|---|---|---|---|
+| **Ab in die Rinne** | Gutter Glory | Du BIST die Bowlingkugel. Spring über Hürden, bleib aus der Rinne und räum am Ende mehr Pins ab als die anderen. Goldene zählen doppelt. | 2–8 |  | `bowl` |
+| **Rocket Leck** | Rocket Leak | Fußball mit Autos. Der Ball ist größer als du. | 2–8 |  | `carball` |
+| **Kloßgewitter** | Dumpling Storm | Völkerball mit Klößen. Getroffen heißt raus. Wer einen fängt, holt einen Freund zurück. | 2–8 |  | `dodge` |
+| **Golf mit deinen Feinden** | Golf With Your Fiends | Drei verrückte Bahnen, alle putten gleichzeitig. Wer zuerst einlocht, kriegt die meisten Punkte. | 2–8 |  | `golf` |
+| **Rutschpartie** | Butterfingers | Du bist der Curlingstein. Zweimal rutschen, dann zählt nur der Ring, in dem du sitzt. | 2–8 |  | `puck` |
+| **Fiffi Street** | Fifi Street | Straßenfußball. Kein Schiri, kein Abseits, keine Gnade. Halten für einen harten Schuss. | 2–8 |  | `soccer` |
+| **Krempelturm** | Junk Tower | Bau den höchsten Turm auf deinem Wackeltisch. Am Ende bebt das Haus: Nur was dann noch steht, zählt. | 2–8 |  | `stack` |
+| **Leinenball** | Clothesline Volley | Volleyball über die Wäscheleine. Wird der Ball rot, schnell rüber damit, bevor er platzt! Fünf Punkte gewinnen. | 2–8 |  | `volley` |
 
 ## Shooter (8)
 
@@ -127,7 +119,7 @@ Erzeugt mit `python tools/games.py`. „Handy“ heißt: braucht ein Handy oder 
 | **Montagmorgen** | Monday Morning | Alle zusammen gegen den Wecker. Werft Pantoffeln, weicht aus, helft euch hoch. Wer am meisten geholfen hat, gewinnt. | 2–8 |  | `boss` |
 | **Bürostuhlritter** | Swivel Knights | Nimm Schwung und triff die anderen mit dem Pümpel. Nur mit Tempo fliegen sie vom Stuhl! | 2–8 |  | `joust` |
 | **Wokcraft: Woklock** | Wokcraft: Woklock | Schieß die anderen Hexer auf die glühenden Ringe. Je angeschlagener sie sind, desto weiter fliegen sie. Zwischen den Runden kaufst du neue Zauber. | 2–8 |  | `mages` |
-| **Brüllhalla** | Bawlhalla | Hau die anderen aus dem Bild. Je mehr Schaden jemand hat, desto weiter fliegt er. Schnapp dir Krempel, der haut besser. | 2–8 |  | `rumble` |
+| **Brüllhalla** | Bawlhalla | Hau die anderen aus dem Bild. Je röter jemand ist, desto weiter fliegt er. Schnapp dir Waffen vom Himmel. | 2–8 |  | `rumble` |
 | **Zank Biester** | Gang Feasts | Deine Beine machen, was sie wollen. Spring, pack zu, wirf: Wer als Letzter auf dem Regal steht, gewinnt die Runde. | 2–8 |  | `wrestle` |
 
 ## Malen und Schreiben (4)

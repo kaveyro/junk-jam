@@ -54,7 +54,7 @@ func bot_answer(id: int, f: Dictionary) -> Variant:
 func page() -> void:
 	if K.ph == "write":
 		var own := Game.me.own_screen(); var k := ids.find(own); var v := sheet(1300); title(v, L.t("Page %d of %d", "Seite %d von %d") % [K.no, K.of], 40, UI.ORANGE)
-		if k >= 0 and K.see[k]: picture(v, K.see[k], 440); return
+		if k >= 0 and K.no % 2 == 1 and K.no > 1: picture(v, K.see[k], 440); return
 		title(v, L.t("Write something worth drawing.", "Schreibt etwas, das man malen kann.") if K.no == 1 else L.t("Now draw what is written there.", "Jetzt malen, was da steht.") if K.no % 2 == 0 else L.t("And what is that supposed to be?", "Und was soll das sein?"), 58); small_(v, L.t("Keep your sheet to yourself. Every book moves on to the next player.", "Lass niemanden auf dein Blatt schauen. Jedes Buch wandert weiter zum Nächsten."), 30); return
 	var v := sheet(1540, 88, 215); var last: int = K.b.size() - 1; small_(v, L.t("Book %d of %d", "Buch %d von %d") % [K.bk, ids.size()] + "  ·  " + L.t("started by %s", "angefangen von %s") % Game.me.nm(K.b[0][0]), 28)
 	if K.ph == "page":                       # one page at a time, large

@@ -42,7 +42,7 @@ func next(_s: String) -> void: pass                              # the step is o
 func tick(_dt: float) -> void:
 	S.w = ids.filter(func(i: int) -> bool: return asked(i) and not Game.me.forms[i].get("keep", false)); S.ok = lit()
 	if _early and S.w.is_empty() and not ids.any(asked) and left() > .7: limit = time + .7
-	if time >= limit: Game.me.unask(); next(step_)
+	if time >= limit: Game.me.take_drafts(); Game.me.unask(); next(step_)
 func lit() -> Array: return K.as.filter(func(i: int) -> bool: return not i in S.w)      # whose lamp is on
 func score(i: int, n: int) -> void: pts[i] += n
 func cheer(good: Array, bad := []) -> void:                       # faces of the next step, once the surprise is out
@@ -236,7 +236,10 @@ func four(v: Control, o: Array, w := 560.0, size := 36) -> Array:       # up to 
 	for r: HBoxContainer in rows: r.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(r)
 	for i in [1, 0, 2, 3]: if i < o.size(): a[i] = card(rows[[1, 0, 1, 2][i]], L.p(o[i]), FOUR[i], size, w, i)
 	return a.slice(0, o.size())
-func picture(v: Control, strokes: Array, h := 560.0) -> Paint: var p := Paint.new(); p.custom_minimum_size = Vector2(h * 4 / 3, h); p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(p); p.show_strokes(strokes); return p
+func picture(v: Control, strokes: Array, h := 560.0) -> Paint:
+	var p := Paint.new(); p.custom_minimum_size = Vector2(h * 4 / 3, h); p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(p); p.show_strokes(strokes)
+	if strokes.is_empty() and K.ph != "draw": var l := UI.wrap(UI.text(L.t("Nothing was drawn here. Make something up!", "Hier wurde nichts gemalt. Denk dir etwas aus!"), int(h / 13), Color(UI.BROWN, .6), 800, true), h); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; p.add_child(l)
+	return p
 
 class Arrow extends Control:               # the font has no arrows
 	var d := 0

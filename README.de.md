@@ -42,6 +42,12 @@ Drei Arten zu spielen: **Brettspiel** (vier Bretter), **Mixtape** (Spiele hinter
 | Alle Spiele nacheinander, Host und Gast | `node tests/tour.mjs karts,fish` |
 | PS5-Controller im Steam-Modus (`web/page/ps5.js`) | `node tests/ps5.mjs` |
 | Kaputte Nachrichten von Gast und Handy | `bash tests/fuzz.sh` |
+| Steuerung von Brüllhalla, Knopf für Knopf | `-- test feel` |
+| Zahlen zu Brüllhalla (Dauer, Treffer, Waffen) | `-- test brawl n=4 arena=2` |
+| Hindernisse der Parcours | `-- test course` |
+| Schusslinien gegen das Bild | `godot --headless --path . -s tests/hits.gd` |
+| Ein Spiel im Browser mit gedrückten Tasten | `node tests/play.mjs rumble 30 hold=KeyD tap=Space:900` |
+| Mal- und Schreibspiele im Browser | `node tests/draw.mjs sketchy 60` |
 | Controller und Maus in einer Hand | `node tests/both.mjs`, `node tests/unplug.mjs` |
 | Lobby, Gamepads, Maus | `node tests/lobby.mjs`, `node tests/pad.mjs`, `node tests/aim.mjs` |
 | Shooter: Laden und Klänge, Karten, Rundenstatistik | `node tests/shop.mjs`, `godot --headless --path . -s tests/maps.gd`, `bash tests/rounds.sh` |

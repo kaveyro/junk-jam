@@ -3,7 +3,7 @@ class_name Game extends Node
 # The host decides everything. "flow" says where we are and is the same on every computer.
 static var me: Game
 static var testing := false
-const VERSION := "0.3.1"
+const VERSION := "0.4.0"
 const MAX := 8
 const CREAM := Color("#f8ebcf")
 const COLORS := [Color("#ee4b3a"), Color("#2f7fe0"), Color("#f7c325"), Color("#3fae55"), Color("#9a5be0"), Color("#ff8a2a"), Color("#ff7fb6"), Color("#35c8d8")]
@@ -222,9 +222,10 @@ func phone_says(c: int, x: Dictionary) -> void:
 	if x.get("m") is Array and x.m.size() == 2:
 		var p := pad(id)
 		p.move = Vector2(x.m[0], x.m[1]).limit_length(1.0) if x.m[0] is float and x.m[1] is float and absf(x.m[0]) < 9 and absf(x.m[1]) < 9 else Vector2.ZERO
-		p.held = int(x.h) & 7 if x.get("h") is float else 0
+		p.held = int(x.h) & 31 if x.get("h") is float else 0
 		var n: Variant = x.get("c", [])
-		if n is Array and n.size() == 3: for i in 3: if n[i] is float: p.cnt[i] = int(n[i])
+		if n is Array and n.size() in [3, 5]: for i in n.size(): if n[i] is float: p.cnt[i] = int(n[i])
+	if x.has("d") and mine.has(id) and x.get("u") is float and int(x.u) == mine[id].uid and (x.d is String and x.d.length() < 200 or x.d is Array and x.d.size() < 3000): draft(id, x.d)
 	if x.has("a") and mine.has(id) and x.get("u") is float and int(x.u) == mine[id].uid: answer(id, x.a)
 	if x.has("bye"): drop_seat(id)
 
@@ -272,6 +273,13 @@ func _show_form(id: int, form: Variant) -> void:
 
 func unask(id := 0) -> void:             # 0 = everyone
 	for i in forms.keys(): if id in [0, i]: forms.erase(i); _show_form(i, null)
+
+func draft(id: int, v: Variant) -> void:      # not sent off yet: counts when the time runs out, so that nobody loses a picture for want of a click
+	if not mine.has(id) or mine[id].get("keep", false): return
+	if net.client: net.send(["draft", id, mine[id].uid, v], 1)
+	elif forms.has(id): forms[id]["draft"] = v
+func take_drafts() -> void:
+	for i in forms.keys(): if forms.has(i) and forms[i].has("draft"): var v: Variant = forms[i].draft; forms[i].erase("draft"); answer(i, v)
 
 func answer(id: int, v: Variant) -> void:
 	if net.client:
@@ -359,6 +367,7 @@ func _net_msg(from: int, m: Array) -> void:
 		"pad":
 			if m.size() == 2 and m[1] is Dictionary: for id in m[1]: if id is int and m[1][id] is Array and seat(id).peer == from: pad(id).unpack(m[1][id])
 		"ans": if m.size() == 4 and m[1] is int and seat(m[1]).peer == from and forms.has(m[1]) and m[2] is int and forms[m[1]].uid == m[2]: answer(m[1], m[3])
+		"draft": if m.size() == 4 and m[1] is int and seat(m[1]).peer == from and forms.has(m[1]) and m[2] is int and forms[m[1]].uid == m[2] and (m[3] is String and m[3].length() < 200 or m[3] is Array and m[3].size() < 3000): forms[m[1]]["draft"] = m[3]
 		"drop": if m.size() == 2 and m[1] is int and seat(m[1]).peer == from: drop_seat(m[1])
 		"color": if m.size() == 2 and m[1] is int and seat(m[1]).peer == from: cycle_color(m[1])
 		"look": if m.size() == 3 and m[1] is int and m[2] is Dictionary and seat(m[1]).peer == from: set_look(m[1], m[2])
